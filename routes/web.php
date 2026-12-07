@@ -8,12 +8,14 @@ use App\Http\Controllers\OwnerOperationsController;
 use App\Http\Controllers\OwnerSettingsController;
 use App\Http\Controllers\PayfastController;
 use App\Http\Controllers\SecurityController;
+use App\Http\Controllers\StoreChatController;
 use App\Http\Controllers\StorefrontController;
 use App\Http\Controllers\SupportController;
 use App\Http\Middleware\StaffMfa;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [StorefrontController::class, 'home'])->name('home');
+Route::post('/store/chat', StoreChatController::class)->middleware('throttle:store-chat')->name('store.chat');
 Route::get('/shop', [StorefrontController::class, 'shop'])->name('shop');
 Route::get('/shop/suggestions', [StorefrontController::class, 'suggestions'])->middleware('throttle:50,1')->name('suggestions');
 Route::get('/shop/{product}', [StorefrontController::class, 'product'])->name('products.show');

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Order;
+use App\Models\Page;
 use App\Models\Product;
 use App\Models\ShippingRate;
 use App\Services\CartService;
@@ -10,6 +11,7 @@ use App\Services\Orders;
 use App\Services\OrderTotals;
 use App\Services\PayfastGateway;
 use App\Services\PaymentMethods;
+use App\Support\StoreSettings;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -29,10 +31,12 @@ class CheckoutController
     public function add(Request $request, Product $product)
     {
         abort_unless($product->active, 404);
-        $input = $request->validate(['quantity' => 'required|integer|min:1|max:50', 'variant' => 'nullable|integer|min:1']);
+        $input = $request->validate(['quantity' => 'required|integer|min:1|max:50', 'variant' => 'nullable|integer|min:1', 'intent' => 'nullable|in:checkout']);
         $this->cart->update($request, $product->id.':'.($input['variant'] ?? 0), $input['quantity'], add: true);
 
-        return back()->with('status', 'Added to your cart.');
+        return ($input['intent'] ?? null) === 'checkout'
+            ? redirect()->route('checkout')
+            : back()->with('status', 'Added to your cart.');
     }
 
     public function update(Request $request, string $key)
@@ -89,23 +93,35 @@ class CheckoutController
         }
         $prices = array_map(fn ($line) => $line['price'], $lines);
         $amounts = collect($totals)->except('coupon')->all();
-        $request->session()->put('checkout_review', compact('input', 'items', 'prices', 'amounts'));
-
+        $reviewToken = Str::uuid()->toString();
+        $deliveryMethod = $rate->only(['id', 'name', 'type']);
+        $currency = app(StoreSettings::class)->get('currency');
+        $terms = Page::checkoutTerms();
+        $termsVersion = $terms?->version();
+        $request->session()->put('checkout_review', compact('input', 'items', 'prices', 'amounts', 'reviewToken', 'deliveryMethod', 'currency', 'termsVersion'));
         $request->session()->flashInput($input);
 
         return view('shop.review', ['input' => $input, 'rates' => $rate, 'totals' => $totals, 'lines' => $lines,
-            'method' => $this->methods->available()[$input['payment']]]);
+            'method' => $this->methods->available()[$input['payment']], 'reviewToken' => $reviewToken, 'terms' => $terms]);
     }
 
     public function place(Request $request, Orders $orders)
     {
-        $token = $request->validate(['checkout_token' => 'required|uuid'])['checkout_token'];
+        $confirmation = $request->validate(['checkout_token' => 'required|uuid', 'review_token' => 'required|uuid']);
+        $token = $confirmation['checkout_token'];
+        $reviewToken = $confirmation['review_token'];
         $prior = $request->session()->get('last_checkout');
-        if (($prior['token'] ?? null) === $token) {
+        if (($prior['token'] ?? null) === $token && ($prior['reviewToken'] ?? null) === $reviewToken) {
             return redirect()->route('orders.show', $prior['receipt']);
         }
         $review = $request->session()->get('checkout_review');
-        abort_unless($review && $token === $request->session()->get('checkout_token') && $token === $review['input']['checkout_token'], 419);
+        if (! $review || $token !== $request->session()->get('checkout_token') || $reviewToken !== ($review['reviewToken'] ?? null)
+            || $token !== $review['input']['checkout_token']) {
+            return redirect()->route('checkout')->withErrors(['cart' => 'Review the current order before placing it.']);
+        }
+        if ($review['termsVersion'] !== null && ! $request->boolean('terms_accepted')) {
+            return redirect()->route('checkout')->withInput($review['input'])->withErrors(['terms_accepted' => 'Accept the store terms to place your order.']);
+        }
 
         $items = $this->cart->items($request);
         if ($items !== $review['items'] && ! Order::where('checkout_token', $token)->exists()) {
@@ -118,7 +134,7 @@ class CheckoutController
         }
         $this->cart->consume($request, $review['items']);
         $request->session()->forget(['checkout_token', 'checkout_review']);
-        $request->session()->put('last_checkout', ['token' => $token, 'receipt' => $order->public_token]);
+        $request->session()->put('last_checkout', ['token' => $token, 'reviewToken' => $reviewToken, 'receipt' => $order->public_token]);
 
         return $order->payment->gateway === 'payfast'
             ? redirect()->route('orders.pay', $order->public_token)

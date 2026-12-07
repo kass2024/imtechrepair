@@ -11,6 +11,10 @@
 </section><aside class="panel stack"><h2>Payment summary</h2><x-totals :amounts="$totals" />
 <form method="post" action="{{ route('checkout.place') }}" class="stack">@csrf
     <input type="hidden" name="checkout_token" value="{{ $input['checkout_token'] }}">
+    <input type="hidden" name="review_token" value="{{ $reviewToken }}">
+    @if($terms)
+        <label class="check"><input type="checkbox" name="terms_accepted" value="1" required><span>I agree to the <a class="text-link" href="{{ route('page', $terms->slug) }}" target="_blank" rel="noopener">store terms and conditions</a>.</span></label>
+    @endif
     <button class="btn btn-primary">Place order</button><a class="text-link text-center" href="{{ route('checkout') }}">Edit checkout details</a>
 </form></aside></div></div>
 @endsection

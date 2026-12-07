@@ -41,3 +41,10 @@ The broader brief's alternate online processors, paid booking checkout, supplier
 The refreshed storefront uses an original split hero, shop search, a photographic category shelf and sale filters. The dedicated /owner/login uses Laravel Fortify and accepts staff accounts. The one-time /owner/setup is restricted to local loopback requests and closes after owner creation. The dashboard links directly to the product editor, where listings can be saved as drafts or published.
 
 Category artwork was created with OpenAI's built-in ImageGen and saved as six WebP files under public/images/categories. The prompt requested a three-by-two contact sheet of realistic catalog packshots on identical pale blue-gray backgrounds, with a graphite laptop, silver monitor, graphite headphones, portable SSD, white Wi-Fi router and coiled USB-C cable centered in separate cells. The shots used clean studio lighting and omitted text and branding.
+
+## Checkout and live chat update
+
+- Buy now opens checkout with the selected product. The review ties order submission to the displayed prices, delivery option, currency and applicable published terms. The confirmation records the accepted terms version when terms are published.
+- The mobile storefront returned a real Gemini answer using the existing key. Gemini receives selected public store facts and the short chat conversation. Draft catalog entries, credentials, cost prices and private customer records stay outside the model context.
+- A browser test placed a cash-on-delivery order in a disposable database, opened its invoice and confirmed the cart was empty after payment selection and order placement. The SQLite suite covers checkout retries, stale reviews, terms acceptance, provider errors and private detail checks.
+- Four sample listings were unpublished locally and the sample collection rate was disabled. The original records are available to the owner as drafts. Real checkout requires the owner's products, fulfilment settings and an enabled payment method. Payfast merchant onboarding, a hosted sandbox transaction, live SMTP and the cPanel account remain deployment dependencies.

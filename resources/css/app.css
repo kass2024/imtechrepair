@@ -5,6 +5,7 @@
 @import './commerce.css';
 @import './retail.css';
 @import './management.css';
+@import './store-chat.css';
 @source '../views';
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views';
 

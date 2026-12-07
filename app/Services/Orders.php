@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\AuditLog;
 use App\Models\InventoryMovement;
 use App\Models\Order;
+use App\Models\Page;
 use App\Models\Payment;
 use App\Models\Product;
 use App\Models\ProductVariant;
@@ -61,6 +62,13 @@ class Orders
                 'address' => $input['address'], 'town' => $input['town'], 'province' => $input['province'], 'postcode' => $input['postcode'],
             ];
             $totals = $this->totals->calculate($lines, $rate, $input['coupon'] ?? null, lock: true);
+            if ($review !== null && ($review['deliveryMethod'] !== $rate->only(['id', 'name', 'type']) || $review['currency'] !== $currency)) {
+                throw ValidationException::withMessages(['shipping_rate_id' => 'Delivery options or currency changed. Review your order again.']);
+            }
+            $termsVersion = $review !== null ? Page::checkoutTerms()?->version() : null;
+            if ($review !== null && $termsVersion !== $review['termsVersion']) {
+                throw ValidationException::withMessages(['terms_accepted' => 'The store terms changed. Review the updated terms before ordering.']);
+            }
             if ($review && ($review['prices'] !== array_map(fn ($line) => $line['price'], $lines)
                 || $review['amounts'] !== collect($totals)->except('coupon')->all())) {
                 throw ValidationException::withMessages(['cart' => 'Prices or delivery charges changed. Review the current total before placing the order.']);
@@ -76,6 +84,7 @@ class Orders
                 'reference' => 'IT-'.Str::upper(Str::random(12)), 'public_token' => Str::uuid()->toString(),
                 'status' => $status, 'delivery' => $delivery, 'billing' => ! empty($input['billing_address']) ? ['address' => $input['billing_address']] : null,
                 'shipping_name' => $rate->name, 'shipping_type' => $rate->type, 'currency' => $currency,
+                'terms_version' => $termsVersion, 'terms_accepted_at' => $termsVersion !== null ? now() : null,
                 'reservation_expires_at' => ($method !== 'cod' && $totals['total'] > 0)
                     ? now()->addHours($method === 'bank' ? 48 : 2) : null,
             ]));

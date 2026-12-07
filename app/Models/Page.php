@@ -12,4 +12,14 @@ class Page extends Model
     {
         return ['published' => 'boolean'];
     }
+
+    public static function checkoutTerms(): ?self
+    {
+        return self::where('slug', 'terms-and-conditions')->where('published', true)->first();
+    }
+
+    public function version(): string
+    {
+        return hash('sha256', $this->title."\n".$this->body);
+    }
 }

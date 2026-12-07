@@ -43,6 +43,10 @@ class AppServiceProvider extends ServiceProvider
             Limit::perMinute(8)->by(Str::lower((string) $request->input('email')).'|'.$request->ip()),
             Limit::perMinute(40)->by($request->ip()),
         ]);
+        RateLimiter::for('store-chat', fn (Request $request) => [
+            Limit::perMinute(5)->by('minute:'.$request->ip())->response(fn () => response()->json(['message' => 'Please wait a minute before sending another message.'], 429)),
+            Limit::perHour(20)->by('hour:'.$request->ip())->response(fn () => response()->json(['message' => 'The chat limit has been reached. You can contact the store instead.'], 429)),
+        ]);
         RateLimiter::for('two-factor', fn (Request $request) => Limit::perMinute(5)->by($request->session()->get('login.id') ?: $request->ip()));
         foreach (StoreSettings::PERMISSIONS as $permission) {
             Gate::define($permission, fn (User $user) => $user->hasPermission($permission));

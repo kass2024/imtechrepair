@@ -10,12 +10,15 @@ use App\Models\Coupon;
 use App\Models\NewsletterSubscriber;
 use App\Models\Order;
 use App\Models\Page;
+use App\Models\Product;
 use App\Models\Review;
 use App\Models\Role;
 use App\Models\ServiceOffering;
 use App\Models\ShippingRate;
 use App\Models\User;
 use App\Services\PayfastGateway;
+use App\Services\PaymentMethods;
+use App\Services\StoreChat;
 use App\Support\Images;
 use App\Support\Money;
 use App\Support\StoreSettings;
@@ -129,9 +132,23 @@ class OwnerSettingsController
         return redirect()->route('owner.resource', $resource)->with('status', 'Changes saved.');
     }
 
-    public function settings()
+    public function settings(StoreSettings $store, PayfastGateway $gateway, PaymentMethods $payments, StoreChat $chat)
     {
-        return view('owner.settings', ['settings' => app(StoreSettings::class)->all(), 'payfast' => app(PayfastGateway::class)->enabled()]);
+        $payfast = $gateway->enabled();
+        $checks = [
+            ['Published products in stock', Product::live()->inStock()->exists(), route('owner.products')],
+            ['Active delivery or collection method', ShippingRate::where('active', true)->exists(), route('owner.resource', 'shipping')],
+            ['Checkout payment method', $payments->available() !== [], null],
+            ['Live Payfast configured', $payfast && ! config('store.payments.payfast.sandbox'), null],
+            ['Approved terms and privacy policy published', Page::where('published', true)
+                ->whereIn('slug', ['terms-and-conditions', 'privacy-policy'])->count() === 2, route('owner.resource', 'pages')],
+            ['Customer and owner email addresses', filled($store->get('email')) && filled($store->get('owner_email')), null],
+            ['SMTP host and sender configured', config('mail.default') === 'smtp'
+                && filled(config('mail.mailers.smtp.host')) && filled(config('mail.from.address')), null],
+            ['Gemini chat configured', $chat->enabled(), null],
+        ];
+
+        return view('owner.settings', ['settings' => $store->all(), 'payfast' => $payfast, 'checks' => $checks]);
     }
 
     public function saveSettings(Request $request, StoreSettings $settings)

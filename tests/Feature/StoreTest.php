@@ -9,6 +9,7 @@ use App\Models\Category;
 use App\Models\Coupon;
 use App\Models\InventoryMovement;
 use App\Models\Order;
+use App\Models\Page;
 use App\Models\Product;
 use App\Models\Role;
 use App\Models\ServiceOffering;
@@ -116,14 +117,15 @@ class StoreTest extends TestCase
         $data = $this->checkoutData(['checkout_token' => $token, 'coupon' => 'TEST10', 'shipping_rate_id' => $rate->id,
             'province' => 'Gauteng', 'address' => 'Example Road', 'town' => 'Pretoria', 'postcode' => '0001', 'total' => 1]);
         $this->post('/checkout/review', $data)->assertOk()->assertSee('R2,187.88');
-        $this->post('/checkout', ['checkout_token' => $token])->assertRedirect();
+        $confirmation = ['checkout_token' => $token, 'review_token' => session('checkout_review.reviewToken')];
+        $this->post('/checkout', $confirmation)->assertRedirect();
         $order = Order::sole();
         $this->assertSame(218788, $order->total);
         $this->assertSame(20000, $order->discount);
         $this->assertSame(10250, $order->shipping);
         $this->assertSame(28538, $order->tax);
         $this->assertSame(1, $this->product->fresh()->stock);
-        $this->post('/checkout', ['checkout_token' => $token])->assertRedirect(route('orders.show', $order->public_token));
+        $this->post('/checkout', $confirmation)->assertRedirect(route('orders.show', $order->public_token));
         $this->assertDatabaseCount('orders', 1);
         $this->get(route('orders.show', $order->public_token))->assertOk()->assertHeader('X-Robots-Tag', 'noindex, nofollow');
         $this->get(route('orders.invoice', $order->public_token).'?download=1')->assertOk()->assertDownload($order->reference.'.html');
@@ -138,7 +140,7 @@ class StoreTest extends TestCase
         $token = session('checkout_token');
         $this->post('/checkout/review', $this->checkoutData(['checkout_token' => $token]))->assertOk();
         $this->product->update(['sale_price' => 90000]);
-        $this->post('/checkout', ['checkout_token' => $token])->assertRedirect(route('checkout'))->assertSessionHasErrors('cart');
+        $this->post('/checkout', ['checkout_token' => $token, 'review_token' => session('checkout_review.reviewToken')])->assertRedirect(route('checkout'))->assertSessionHasErrors('cart');
         $service = app(Orders::class);
         $service->place($this->checkoutData(), [$this->product->id.':0' => 3], null);
         try {
@@ -148,6 +150,30 @@ class StoreTest extends TestCase
             $this->assertDatabaseCount('orders', 1);
             $this->assertSame(0, $this->product->fresh()->stock);
         }
+    }
+
+    public function test_buy_now_checks_latest_review_and_records_terms_acceptance(): void
+    {
+        $terms = Page::where('slug', 'terms-and-conditions')->firstOrFail();
+        $terms->update(['body' => 'Approved checkout terms for this test.', 'published' => true]);
+        $this->post(route('cart.add', $this->product), ['quantity' => 1, 'intent' => 'checkout'])->assertRedirect(route('checkout'));
+        $this->get('/checkout')->assertOk();
+        $token = session('checkout_token');
+        $this->post('/checkout/review', $this->checkoutData(['checkout_token' => $token]))->assertOk()->assertSee('store terms and conditions');
+        $oldReviewToken = session('checkout_review.reviewToken');
+        $this->post('/checkout/review', $this->checkoutData(['checkout_token' => $token, 'name' => 'Updated Customer']))->assertOk();
+        $confirmation = ['checkout_token' => $token, 'review_token' => session('checkout_review.reviewToken')];
+        $this->post('/checkout', array_replace($confirmation, ['review_token' => $oldReviewToken, 'terms_accepted' => 1]))
+            ->assertRedirect(route('checkout'))->assertSessionHasErrors('cart');
+        $this->post('/checkout', $confirmation)->assertRedirect(route('checkout'))->assertSessionHasErrors('terms_accepted');
+        $this->assertDatabaseCount('orders', 0);
+        $this->post('/checkout', $confirmation + ['terms_accepted' => 1])->assertRedirect();
+        $order = Order::sole();
+        $this->assertSame('Updated Customer', $order->name);
+        $this->assertSame($terms->version(), $order->terms_version);
+        $this->assertNotNull($order->terms_accepted_at);
+        $this->assertSame(2, $this->product->fresh()->stock);
+        $this->get('/cart')->assertSee('Your cart is empty');
     }
 
     public function test_guest_cart_merges_into_account_cart(): void

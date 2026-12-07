@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0
+
+- Added a Gemini shopping assistant grounded in the published catalog and public store settings.
+- Added Buy now, a separate token for each order review, updated delivery and price checks, and recording of accepted checkout terms.
+- Added launch configuration checks in owner settings.
+
 ## 0.2.0
 
 - Redesigned the storefront with a prominent search bar, original category photography and sale filters.

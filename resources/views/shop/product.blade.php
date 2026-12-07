@@ -32,7 +32,7 @@
                     @if($product->variants->isNotEmpty())<label class="field">Variation<select name="variant" required><option value="">Select an option</option>@foreach($product->variants->where('active',true) as $variant)
                         <option value="{{ $variant->id }}" @selected(old('variant') == $variant->id) @disabled($variant->stock < 1)>{{ $variant->name }} · {{ \App\Support\Money::display($variant->price ?? $product->current_price) }}{{ $variant->stock < 1 ? ' (out of stock)' : '' }}</option>
                     @endforeach</select></label>@endif
-                    <div class="actions items-end"><div class="w-24"><x-field label="Quantity" name="quantity" type="number" min="1" max="50" required :value="1" /></div><button class="btn btn-primary"><x-icon name="shopping-cart" /> Add to cart</button></div>
+                    <div class="actions items-end"><div class="w-24"><x-field label="Quantity" name="quantity" type="number" min="1" max="50" required :value="1" /></div><button class="btn btn-primary"><x-icon name="shopping-cart" /> Add to cart</button><button class="btn btn-outline" name="intent" value="checkout">Buy now</button></div>
                 </form>
             @else <x-status value="out_of_stock" /> @endif
             <form method="post" action="{{ route('wishlist.toggle',$product) }}">@csrf<button class="btn btn-outline"><x-icon name="heart" /> {{ $saved ? 'Remove from wishlist' : 'Save to wishlist' }}</button></form>

@@ -8,11 +8,11 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Order extends Model
 {
-    protected $fillable = ['user_id', 'coupon_id', 'reference', 'public_token', 'checkout_token', 'name', 'email', 'phone', 'delivery', 'billing', 'shipping_name', 'shipping_type', 'currency', 'subtotal', 'discount', 'shipping', 'tax', 'total', 'status', 'tracking', 'owner_note', 'reservation_expires_at', 'stock_released_at'];
+    protected $fillable = ['user_id', 'coupon_id', 'reference', 'public_token', 'checkout_token', 'name', 'email', 'phone', 'delivery', 'billing', 'shipping_name', 'shipping_type', 'currency', 'subtotal', 'discount', 'shipping', 'tax', 'total', 'status', 'tracking', 'owner_note', 'terms_version', 'terms_accepted_at', 'reservation_expires_at', 'stock_released_at'];
 
     protected function casts(): array
     {
-        return ['delivery' => 'array', 'billing' => 'array', 'reservation_expires_at' => 'datetime', 'stock_released_at' => 'datetime'];
+        return ['delivery' => 'array', 'billing' => 'array', 'terms_accepted_at' => 'datetime', 'reservation_expires_at' => 'datetime', 'stock_released_at' => 'datetime'];
     }
 
     protected $hidden = ['checkout_token', 'owner_note'];

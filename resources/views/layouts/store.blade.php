@@ -71,6 +71,8 @@
     <div class="wrap footer-end">© {{ now(config('store.timezone'))->year }} {{ $store->get('name') }} · South Africa · {{ $store->get('currency') }}</div>
 </footer>
 @php($chat = $store->whatsapp($whatsappMessage ?? 'Hi, I would like help from '.$store->get('name').'.'))
-@if($chat)<a class="whatsapp" href="{{ $chat }}" target="_blank" rel="noopener noreferrer" aria-label="Chat with us on WhatsApp"><x-icon name="message-circle" /></a>@endif
+@if(app(\App\Services\StoreChat::class)->enabled())
+    <x-store-chat :whatsapp="$chat" />
+@elseif($chat)<a class="whatsapp" href="{{ $chat }}" target="_blank" rel="noopener noreferrer" aria-label="Chat with us on WhatsApp"><x-icon name="message-circle" /></a>@endif
 </body>
 </html>

@@ -1,6 +1,15 @@
 @extends('layouts.owner')
 @section('title','Store settings')
 @section('content')
+<section class="panel stack mb-5" aria-labelledby="launch-heading">
+    <h2 id="launch-heading">Launch checklist</h2>
+    <dl class="dl-rows">
+        @foreach($checks as [$label, $configured, $link])
+            <div><dt>@if($link)<a class="text-link" href="{{ $link }}">{{ $label }}</a>@else{{ $label }}@endif</dt><dd><span class="tag {{ $configured ? 'tag-green' : 'tag-warn' }}">{{ $configured ? 'Configured' : 'Needs setup' }}</span></dd></div>
+        @endforeach
+    </dl>
+    <p class="muted">Confirm email delivery and complete a provider payment on the selected hosting account before launch.</p>
+</section>
 <form class="panel stack" method="post" action="{{ route('owner.settings.update') }}" enctype="multipart/form-data">
 @csrf @method('PATCH')
 <h2>Business information</h2>
