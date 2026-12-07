@@ -32,7 +32,7 @@ The requested directory began empty within a separate project’s Git worktree. 
 | Frontend and PHP packaging | Vite compiled production assets. Composer validated the lock, audited it with no advisories reported, and installed production-only dependencies for the release package. |
 ## Launch dependencies and boundaries
 
-The production catalog, logo and business contact information must come from the owner. Production checkout also needs approved delivery, tax, returns, privacy and booking rules, an approved merchant and reachable Payfast sandbox, working SMTP, an approved staging domain and the selected Namecheap account. No live store was published. Sample products and generated illustrative product photos are for the local preview. Checkout starts disabled in a fresh production database until the owner configures delivery and payment.
+The production catalog must come from the owner. The public logo and contact information use the supplied IMTECHREPAIR business card. Production checkout also needs approved delivery, tax, returns, privacy and booking rules, an approved merchant and reachable Payfast sandbox, working SMTP, an approved staging domain and the selected Namecheap account. No live store was published. Sample products and generated illustrative product photos are for the local preview. Checkout starts disabled in a fresh production database until the owner configures delivery and payment.
 
 The broader brief's alternate online processors, paid booking checkout, supplier and procurement modules, multi-vendor tools, international shipping, automated gateway-side reconciliation/refunds and advanced marketing remain outside the implemented launch workflow. The project uses manual owner actions for provider refunds, exceptional settlement reconciliation, appointment confirmation and data-deletion review. See [Payment integration](PAYMENT_INTEGRATION.md) and the [Namecheap release guide](DEPLOYMENT_NAMECHEAP.md).
 
@@ -48,3 +48,11 @@ Category artwork was created with OpenAI's built-in ImageGen and saved as six We
 - The mobile storefront returned a real Gemini answer using the existing key. Gemini receives selected public store facts and the short chat conversation. Draft catalog entries, credentials, cost prices and private customer records stay outside the model context.
 - A browser test placed a cash-on-delivery order in a disposable database, opened its invoice and confirmed the cart was empty after payment selection and order placement. The SQLite suite covers checkout retries, stale reviews, terms acceptance, provider errors and private detail checks.
 - Four sample listings were unpublished locally and the sample collection rate was disabled. The original records are available to the owner as drafts. Real checkout requires the owner's products, fulfilment settings and an enabled payment method. Payfast merchant onboarding, a hosted sandbox transaction, live SMTP and the cPanel account remain deployment dependencies.
+
+## Business card and workshop update
+
+The storefront and owner workspace use the logo and gold and charcoal colours from the supplied IMTECHREPAIR business card. The footer uses the verified coordinates for the starting address and updates the map and directions when the owner changes the address. The starting address is 129 Longmarket Street, Cape Town City Centre, Cape Town.
+
+OpenAI ImageGen cleaned the supplied printed logo into transparent artwork and generated two sets of photos. The first set showed studio packshots of gaming chargers, USB-C chargers, laptop charger connectors, display cables, external drives and casings. The second showed technicians and devices illustrating liquid damage, power reset assessment, BIOS upgrades and BIOS password service. The photos illustrate categories and services. Stock and prices come from published listings.
+
+The StoreDetailsSeeder adds accessory categories and four workshop repair services to an existing installation while preserving existing records. Workshop bookings are reviewed from the owner booking workspace.

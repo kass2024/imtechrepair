@@ -42,6 +42,23 @@ final class StoreSettings
             : 'https://wa.me/'.preg_replace('/\D/', '', $this->get('whatsapp')).'?text='.rawurlencode($message);
     }
 
+    public function directionsUrl(): string
+    {
+        return 'https://www.google.com/maps/dir/?api=1&destination='.rawurlencode($this->mapDestination());
+    }
+
+    public function mapEmbedUrl(): string
+    {
+        return 'https://www.google.com/maps?q='.rawurlencode($this->mapDestination()).'&z=17&output=embed';
+    }
+
+    private function mapDestination(): string
+    {
+        $address = $this->get('address');
+
+        return $address === config('store.business.address') ? config('store.default_map_coordinates') : $address;
+    }
+
     public function colors(): string
     {
         $names = ['primary' => 'primary', 'secondary' => 'secondary', 'accent' => 'accent', 'promotion' => 'promotion'];
@@ -50,9 +67,24 @@ final class StoreSettings
             $value = $this->get($key);
             if (preg_match('/^#[A-F0-9]{6}$/i', $value)) {
                 $result[] = "--color-{$token}:{$value}";
+                if ($key === 'accent') {
+                    $result[] = '--brand-on-accent:'.$this->textOn($value);
+                }
             }
         }
 
         return implode(';', $result);
+    }
+
+    private function textOn(string $hex): string
+    {
+        [$r, $g, $b] = array_map(function (string $pair): float {
+            $channel = hexdec($pair) / 255;
+
+            return $channel <= 0.04045 ? $channel / 12.92 : (($channel + 0.055) / 1.055) ** 2.4;
+        }, str_split(substr($hex, 1), 2));
+        $luminance = 0.2126 * $r + 0.7152 * $g + 0.0722 * $b;
+
+        return $luminance >= 0.179 ? '#000' : '#fff';
     }
 }

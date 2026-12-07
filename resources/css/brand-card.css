@@ -1,0 +1,89 @@
+.site-header .logo-upload, .site-footer .logo-upload, .owner-sidebar .logo-upload, .access-brand .logo-upload {
+    max-width: none;
+    width: 91px;
+    height: 58px;
+    max-height: none;
+    object-fit: contain;
+    padding: 6px 10px;
+    border-radius: 9px;
+    background: #fffdf5;
+}
+.site-header .logo-mark { background: var(--color-accent); color: var(--brand-on-accent, #15130a); }
+.announce { background: #f1ead8; color: #3c321a; }
+.site-header .nav-line { background: #30302d; }
+.site-header .nav-links a:hover, .site-header .nav-book:hover { color: #ffdfa0; }
+.site-header .search-submit { color: #241c0b; background: #f5df9d; }
+.site-header .search-submit:hover { background: #eed085; }
+.site-header .nav-links [aria-current=page] { text-decoration-color: var(--color-accent); }
+.site-header :focus-visible { outline-color: #f7d980; }
+.site-header .suggestions :focus-visible { outline-color: var(--color-secondary); }
+.retail-home .hero { background: #202124; }
+.retail-home .hero::before { background: linear-gradient(90deg,#202124 11%,#202124fc 31%,#202124a8 53%,#20212408 87%); }
+.retail-home .hero-photo { filter: saturate(.45); }
+.retail-home .hero .eyebrow, .retail-home .hero p { color: #f7edda; }
+.retail-home .hero h1 span { color: #f2cc64; }
+.retail-home .retail-cta { background: var(--color-accent); color: var(--brand-on-accent, #15130a); }
+.retail-home .retail-cta:hover { filter: brightness(.94); }
+.showcase-deals { background: #f7ebc5; color: #42320d; border-color: #edda9b; }
+.showcase-deals:hover { background: #f4e3b2; }
+.showcase-support { background: #edeae0; color: #37342a; border-color: #ded9cb; }
+.showcase-support:hover { background: #e7e0cf; }
+.category-art { background: #f0edf0; color: #6e511d; }
+.tile-icon { background: #f4ebd1; color: #6c4a0d; }
+.essentials-section, .repairs-section { scroll-margin-top: 150px; }
+.essentials-section .section-heading p, .repairs-section .section-heading p { font-size: .92rem; margin-top: .38rem; }
+.essentials-section .section-heading p { color: #625b4f; }
+.essentials-section .section-heading a { flex: none; }
+.essentials-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 15px; }
+.essentials-card { display: grid; grid-template-rows: auto 1fr; border: 1px solid #e6ded0; border-radius: 14px; overflow: hidden; background: #fff; }
+.essentials-photo { display: block; background: #eee9df; }
+.essentials-photo img, .repair-card > img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.essentials-copy { display: grid; gap: .38rem; align-content: start; padding: 14px 15px 15px; }
+.essentials-copy h3 { font-size: 1.05rem; }
+.essentials-copy h3 a:hover { text-decoration: underline; }
+.essentials-copy p { color: #625b4f; font-size: .87rem; }
+.essentials-help { margin-top: 13px; color: #504b3f; font-size: .88rem; }
+.repairs-section { border-radius: 17px; background: #272827; border: 1px solid #3c3b35; padding: clamp(15px,3.1vw,28px); color: #f6f1e3; }
+.repairs-section .section-heading h2, .repair-copy h3 { color: #fff9e9; }
+.repairs-section .section-heading p, .repair-copy p { color: #e0d9c8; }
+.repairs-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 12px; }
+.repair-card { display: flex; flex-direction: column; border-radius: 11px; overflow: hidden; background: #353531; border: 1px solid #5a5546; }
+.repair-copy { display: grid; gap: .44rem; padding: 13px; flex: 1; grid-template-rows: auto 1fr auto; }
+.repair-copy h3 { font-size: 1.04rem; }
+.repair-copy p { font-size: .84rem; }
+.repair-copy a { color: #f4d46f; margin-top: .33rem; font-size: .84rem; }
+.repairs-section :focus-visible { outline-color: #f4d46f; }
+.footer-location { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.25fr); gap: 24px; align-items: center; padding: 25px 0 0; }
+.footer-location-info { display: grid; gap: 14px; align-content: center; border: 1px solid #5d5442; border-radius: 14px; background: #30302c; min-height: 252px; padding: 19px clamp(15px, 3vw, 27px); }
+.footer-location-info h2 { color: #fbf4e5; font-size: clamp(1.4rem, 2.3vw, 1.9rem); }
+.footer-contact-list { display: grid; gap: 9px; font-style: normal; font-size: .93rem; color: #f0ead8; }
+.footer-contact-list :is(a,span) { display: flex; align-items: baseline; gap: 10px; overflow-wrap: anywhere; }
+.footer-contact-list i { flex: none; color: #e9c65d; }
+.footer-contact-list a:hover { text-decoration: underline; }
+.footer-map { width: 100%; min-height: 252px; border: 1px solid #5d5442; border-radius: 14px; background: #efebdf; }
+.footer-location :focus-visible, .site-footer :focus-visible { outline-color: #f4d46f; }
+.site-footer .footer-grid h3, .site-footer .footer-end { color: #f2ebdd; }
+.management .owner-sidebar, .access-brand { background: #262624; }
+.management .owner-menu a[aria-current=page] { background: #484133; box-shadow: inset 3px 0 #e1bb52; }
+.owner-menu-group > p { color: #dbcdaf; }
+.management .owner-menu a:focus-visible, .access-brand a:focus-visible { outline-color: #efd170; }
+.overview-metrics .metric-icon { background: #f8efda; color: #705021; }
+.attention-item { background: #f7f2e7; }
+.attention-item i { color: #705021; }
+a.attention-item:hover { background: #f3ead3; }
+.access-setup { background: #fbf1d9; border-color: #eeddb3; }
+.access-setup .text-link { color: #75520a; }
+.access-icon { color: #f4d46f; }
+@media (max-width: 850px) { .repairs-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media (max-width: 700px) {
+    .site-header .logo-upload { width: 65px; height: 43px; padding: 4px 7px; }
+    .retail-home .hero::before { background: linear-gradient(180deg,#202124 24%,#202124ef 41%,#20212470 68%,#20212415 94%); }
+    .essentials-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+    .essentials-copy { padding: 10px; }
+    .essentials-copy h3, .repair-copy h3 { font-size: .95rem; }
+    .essentials-copy p, .repair-copy p { font-size: .82rem; }
+    .footer-location { grid-template-columns: 1fr; gap: 11px; padding-top: 14px; }
+    .footer-location-info { min-height: auto; }
+    .footer-map { min-height: 215px; }
+}
+@media (max-width: 360px) { .repairs-grid { grid-template-columns: 1fr; } }

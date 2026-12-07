@@ -10,7 +10,7 @@ from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
-RUNTIME_DIRECTORIES = ("app", "config", "database/migrations", "database/seeders", "resources/views", "routes", "public/build", "public/images/categories")
+RUNTIME_DIRECTORIES = ("app", "config", "database/migrations", "database/seeders", "resources/views", "routes", "public/build", "public/images/categories", "public/images/branding", "public/images/essentials")
 RUNTIME_FILES = (
     ".env.example", "artisan", "composer.json", "composer.lock", "bootstrap/app.php",
     "bootstrap/providers.php", "bootstrap/cache/.gitignore", "public/.htaccess", "public/index.php",

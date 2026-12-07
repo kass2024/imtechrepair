@@ -13,6 +13,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Throwable;
 
@@ -28,7 +29,7 @@ class SupportController
         $input = $request->validate(['service_offering_id' => 'required|integer',
             'name' => 'required|string|max:120', 'email' => 'required|email:rfc|max:254',
             'phone' => ['required', 'regex:/\A[+0-9 ()\-]{7,30}\z/'],
-            'mode' => 'required|in:remote,onsite', 'address' => 'nullable|required_if:mode,onsite|string|max:250',
+            'mode' => ['required', Rule::in(array_keys(Booking::MODES))], 'address' => 'nullable|required_if:mode,onsite|string|max:250',
             'issue' => 'required|string|min:10|max:3000', 'preferred_at' => 'nullable|required_if:mode,onsite|date_format:Y-m-d\TH:i',
             'photo' => ['nullable', ...Images::RULES], 'consent' => 'accepted']);
         $service = ServiceOffering::where('active', true)->findOrFail($input['service_offering_id']);

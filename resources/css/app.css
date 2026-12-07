@@ -6,16 +6,17 @@
 @import './retail.css';
 @import './management.css';
 @import './store-chat.css';
+@import './brand-card.css';
 @source '../views';
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views';
 
 @theme {
  --font-sans: 'Inter Variable', system-ui, sans-serif;
- --color-primary: #0F172A;
- --color-secondary: #2563EB;
- --color-accent: #059669;
- --color-promotion: #F97316;
- --color-background: #F8FAFC;
+ --color-primary: #202124;
+ --color-secondary: #75520A;
+ --color-accent: #D5AA2F;
+ --color-promotion: #E6BF58;
+ --color-background: #F8F7F3;
  --color-surface: #FFFFFF;
  --color-text-primary: #1E293B;
  --color-text-secondary: #64748B;
@@ -44,8 +45,8 @@ h3 { font-size:1.16rem; }
 .pip { display:inline-block; height:.48rem; width:.48rem; border-radius:100px; background:currentColor; }
 .actions { display:flex; flex-wrap:wrap; align-items:center; gap:.66rem; }
 .btn { display:inline-flex; justify-content:center; align-items:center; gap:.55rem; min-height:42px; padding:.62rem .97rem; border-radius:9px; border:1px solid transparent; font-weight:720; font-size:.87rem; line-height:1.2; cursor:pointer; }
-.btn-primary { color:white; background:var(--color-secondary); }
-.btn-primary:hover { background:color-mix(in srgb,var(--color-secondary),#000 18%); }
+.btn-primary { color:var(--brand-on-accent, #101010); background:var(--color-accent); }
+.btn-primary:hover { filter: brightness(.94); }
 .btn-outline { color:var(--color-primary); background:white; border-color:var(--color-border); }
 .btn-outline:hover { border-color:var(--color-secondary); color:var(--color-secondary); }
 .btn-inverse { color:white; background:#ffffff0b; border-color:#ffffff54; }

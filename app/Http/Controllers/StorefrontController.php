@@ -39,7 +39,9 @@ class StorefrontController
             ->whereHas('category')->orderByDesc('units')->limit(4)->get()->where('units', '>', 0);
         $brands = Brand::whereIn('id', Product::live()->whereNotNull('brand_id')->select('brand_id'))->orderBy('name')->limit(12)->get();
 
-        return view('shop.home', compact('banners', 'categories', 'featured', 'new', 'deals', 'bestsellers', 'brands'));
+        $repairs = ServiceOffering::where('active', true)->whereIn('slug', array_keys(config('storefront.repair_photos')))->orderBy('id')->get();
+
+        return view('shop.home', compact('banners', 'categories', 'featured', 'new', 'deals', 'bestsellers', 'brands', 'repairs'));
     }
 
     public function shop(Request $request)
@@ -162,6 +164,9 @@ class StorefrontController
 
     public function services()
     {
-        return view('shop.services', ['services' => ServiceOffering::where('active', true)->orderBy('id')->get()]);
+        $services = ServiceOffering::where('active', true)->orderBy('id')->get();
+        [$repairs, $otherServices] = $services->partition(fn (ServiceOffering $service) => array_key_exists($service->slug, config('storefront.repair_photos')));
+
+        return view('shop.services', compact('repairs', 'otherServices'));
     }
 }

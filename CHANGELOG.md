@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0
+
+- Applied the supplied business-card logo and colours across the storefront and owner workspace.
+- Added the Cape Town shop map and contact details to the footer, plus photos for accessory categories and repair services.
+- Added workshop drop-off bookings for liquid damage repair, power resets, BIOS upgrades and BIOS password resets.
+
 ## 0.3.0
 
 - Added a Gemini shopping assistant grounded in the published catalog and public store settings.

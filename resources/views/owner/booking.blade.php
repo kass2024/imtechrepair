@@ -5,7 +5,7 @@
 <div class="two"><section class="panel stack"><h2>{{ $booking->service->name }}</h2><x-status :value="$booking->status" />
 <p><strong>{{ $booking->name }}</strong><br>{{ $booking->email }} · {{ $booking->phone }}</p>
 <p class="whitespace-pre-line">{{ $booking->issue }}</p>
-<dl class="dl-rows"><div><dt>Assistance</dt><dd>{{ ucfirst($booking->mode) }}</dd></div>
+<dl class="dl-rows"><div><dt>Assistance</dt><dd>{{ \App\Models\Booking::MODES[$booking->mode] }}</dd></div>
 @if($booking->address)<div><dt>Service address</dt><dd>{{ $booking->address }}</dd></div>@endif
 @if($booking->preferred_at)<div><dt>Requested time</dt><dd>{{ $booking->preferred_at->timezone(config('store.timezone'))->format('j M Y H:i') }}</dd></div>@endif
 @if($booking->mode === 'onsite')<div><dt>Call-out fee</dt><dd>{{ \App\Support\Money::display($booking->callout_fee,$booking->currency) }}</dd></div>@endif

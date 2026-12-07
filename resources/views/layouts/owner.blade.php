@@ -2,7 +2,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>@yield('title','Dashboard') | {{ $store->get('name') }}</title>
-<link rel="icon" href="{{ asset('favicon.png') }}">
+<link rel="icon" href="{{ asset('images/branding/im-tech-repair-icon.png') }}">
 @vite(['resources/css/app.css','resources/js/app.js'])</head>
 <body class="management" style="{{ $store->colors() }}">
 <a class="btn btn-primary skip" href="#owner-main">Skip to content</a>

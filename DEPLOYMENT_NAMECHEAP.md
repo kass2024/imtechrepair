@@ -21,6 +21,8 @@ php artisan store:owner owner@example.com
 php artisan optimize
 ```
 
+When upgrading to the business card and workshop release, run `php artisan db:seed --class=StoreDetailsSeeder --force` after migrating and before optimizing. This adds categories and workshop repairs while preserving existing records.
+
 During routine deployments, use `php artisan migrate --force`, then `php artisan optimize`. Preserve the production application key and runtime directories. If interactive SSH is unavailable, use cPanel Terminal or ask the host operator to run the Artisan commands through a private shell. A one-time cPanel cron can run migrations with the account's PHP CLI and write output to a private log. Remove it after verifying `php artisan migrate:status`. Initial owner creation needs an interactive shell. Request account-level shell access or support to run it. Avoid web-accessible setup or migration endpoints.
 
 ## Jobs and validation

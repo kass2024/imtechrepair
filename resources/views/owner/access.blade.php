@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
     <title>{{ $setup ? 'Create owner account' : 'Admin sign-in' }} | {{ $store->get('name') }}</title>
-    <link rel="icon" href="{{ asset('favicon.png') }}">
+    <link rel="icon" href="{{ asset('images/branding/im-tech-repair-icon.png') }}">
     @vite(['resources/css/app.css','resources/js/app.js'])
 </head>
 <body class="admin-access" style="{{ $store->colors() }}">

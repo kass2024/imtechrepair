@@ -230,6 +230,64 @@ class StoreTest extends TestCase
         $this->assertSame(1, $order->history()->where('status', 'payment_confirmed')->count());
     }
 
+    public function test_storefront_shows_accessories_repairs_and_map_using_the_configured_address(): void
+    {
+        $this->get('/')->assertOk()
+            ->assertSee('im-tech-repair-logo.webp')
+            ->assertSee('Gaming laptop chargers')
+            ->assertSee('USB-C chargers')
+            ->assertSee('Dell and HP big- and small-pin chargers, plus Acer, Lenovo and ASUS chargers.')
+            ->assertSee('HDMI and VGA cables')
+            ->assertSee('External hard drives')
+            ->assertSee('External drive enclosures')
+            ->assertSee('129 Longmarket Street, Cape Town City Centre, Cape Town')
+            ->assertSee('tel:+27659562513')
+            ->assertSee('<iframe class="footer-map"', false)
+            ->assertSee('https://www.google.com/maps?q=-33.92432%2C18.42158')
+            ->assertSee('Get directions');
+
+        $this->get('/services')->assertOk()
+            ->assertSee('Liquid damage repair')
+            ->assertSee('Power reset')
+            ->assertSee('BIOS upgrade')
+            ->assertSee('BIOS password reset')
+            ->assertSee(route('bookings.create', ['service' => 'bios-password-reset']))
+            ->assertSee('bios-password.webp');
+
+        app(StoreSettings::class)->save(['address' => '20 Example Road, Cape Town']);
+        $this->get('/')->assertOk()
+            ->assertSee('https://www.google.com/maps?q=20%20Example%20Road%2C%20Cape%20Town')
+            ->assertSee('destination=20%20Example%20Road%2C%20Cape%20Town');
+    }
+
+    public function test_workshop_repair_is_bookable_without_an_address_or_callout_fee(): void
+    {
+        $service = ServiceOffering::where('slug', 'liquid-damage-repair')->firstOrFail();
+        $this->get('/book-support?service=liquid-damage-repair')->assertOk()
+            ->assertSee('value="workshop" selected', false)
+            ->assertSee('Workshop drop-off at');
+
+        $request = [
+            'service_offering_id' => $service->id,
+            'name' => 'Customer',
+            'email' => 'repair@example.test',
+            'phone' => '+27123456789',
+            'mode' => 'workshop',
+            'issue' => 'A drink spilled near the keyboard.',
+            'consent' => 1,
+        ];
+        $this->post('/book-support', array_replace($request, ['mode' => 'remote']))->assertSessionHasErrors('mode');
+        $receipt = $this->post('/book-support', $request);
+        $booking = Booking::sole();
+
+        $receipt->assertRedirect(route('bookings.show', $booking->public_token));
+        $this->assertSame('workshop', $booking->mode);
+        $this->assertSame(0, $booking->callout_fee);
+        $this->assertNull($booking->address);
+        $this->get(route('bookings.show', $booking->public_token))->assertOk()->assertSee('In-store workshop repair');
+        Queue::assertPushed(SendStoreEmail::class, fn ($job) => $job->recipient === 'owner@example.test');
+    }
+
     public function test_booking_snapshots_callout_controls_photo_and_sends_owner_alert(): void
     {
         Storage::fake('local');

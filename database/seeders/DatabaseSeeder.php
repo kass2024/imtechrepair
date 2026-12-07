@@ -46,6 +46,8 @@ class DatabaseSeeder extends Seeder
         ] as [$name,$description,$icon,$remote,$onsite]) {
             ServiceOffering::firstOrCreate(['slug' => Str::slug($name)], compact('name', 'description', 'icon', 'remote', 'onsite') + ['active' => true]);
         }
+        $this->call(StoreDetailsSeeder::class);
+
         foreach (PolicyDrafts::all() as $title => $body) {
             $draft = 'DRAFT — business and legal review required.'.PHP_EOL.PHP_EOL.$body;
             $page = Page::firstOrCreate(['slug' => Str::slug($title)], ['title' => $title, 'body' => $draft, 'published' => false]);

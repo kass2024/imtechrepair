@@ -83,6 +83,10 @@ if (mode) {
     const service = document.querySelector('[name=service_offering_id]');
     const onsite = document.querySelector('[data-onsite-fields]');
     const summary = document.querySelector('[data-fee-summary]');
+    const preferred = document.querySelector('[data-booking-time]');
+    const workshopNote = document.querySelector('[data-workshop-note]');
+    const workshopInfo = document.querySelector('[data-workshop-info]');
+    const calloutInfo = document.querySelector('[data-callout-info]');
     const update = () => {
         const choice = service.selectedOptions[0];
         const options = [...mode.options];
@@ -90,6 +94,11 @@ if (mode) {
         if (mode.selectedOptions[0]?.disabled) mode.value = options.find((option) => !option.disabled)?.value || '';
         onsite.hidden = mode.value !== 'onsite';
         summary.hidden = onsite.hidden;
+        preferred.hidden = mode.value === 'remote';
+        preferred.querySelector('input').required = mode.value === 'onsite';
+        workshopInfo.hidden = mode.value !== 'workshop';
+        calloutInfo.hidden = !workshopInfo.hidden;
+        if (workshopNote) workshopNote.hidden = workshopInfo.hidden;
         for (const input of onsite.querySelectorAll('input')) input.required = !onsite.hidden;
     };
     mode.addEventListener('change', update);

@@ -81,7 +81,7 @@ class OwnerSettingsController
                 'parent_id' => ['nullable', 'integer', Rule::exists('categories', 'id')->whereNull('parent_id'), Rule::notIn([$id])]],
             'brands' => ['name' => $name, 'slug' => $slug],
             'services' => ['name' => $name, 'slug' => $slug, 'icon' => $icon, 'description' => 'required|string|max:3000',
-                'remote' => 'nullable|boolean', 'onsite' => 'nullable|boolean', 'active' => 'nullable|boolean'],
+                'remote' => 'nullable|boolean', 'onsite' => 'nullable|boolean', 'workshop' => 'nullable|boolean', 'active' => 'nullable|boolean'],
             'banners' => ['title' => $name, 'description' => 'nullable|string|max:250', 'destination' => 'required|in:shop,services,bookings.create',
                 'position' => 'required|integer|between:0,5000', 'active' => 'nullable|boolean', 'photo' => ['nullable', ...Images::RULES]],
             'pages' => ['title' => $name, 'slug' => $slug, 'body' => 'required|string|max:30000', 'published' => 'nullable|boolean'],
@@ -92,9 +92,9 @@ class OwnerSettingsController
                 'type' => 'required|in:fixed,percent', 'amount' => ['required', $amount], 'minimum' => ['nullable', $amount],
                 'max_uses' => 'nullable|integer|min:1|max:1000000', 'expires_at' => 'nullable|date_format:Y-m-d', 'active' => 'nullable|boolean'],
         });
-        foreach (['active', 'remote', 'onsite', 'published'] as $option) {
+        foreach (['active', 'remote', 'onsite', 'workshop', 'published'] as $option) {
             if (in_array($option, match ($resource) {
-                'services' => ['active', 'remote', 'onsite'], 'pages' => ['published'],
+                'services' => ['active', 'remote', 'onsite', 'workshop'], 'pages' => ['published'],
                 'banners','shipping','coupons' => ['active'], default => [],
             }, true)) {
                 $data[$option] = $request->boolean($option);
@@ -106,7 +106,7 @@ class OwnerSettingsController
         if ($resource === 'categories' && ! empty($data['parent_id']) && $record->exists && $record->children()->exists()) {
             throw ValidationException::withMessages(['parent_id' => 'A category with subcategories must stay at the top level.']);
         }
-        if ($resource === 'services' && ! $data['remote'] && ! $data['onsite']) {
+        if ($resource === 'services' && ! $data['remote'] && ! $data['onsite'] && ! $data['workshop']) {
             throw ValidationException::withMessages(['mode' => 'Choose at least one assistance mode.']);
         }
         if ($resource === 'shipping') {

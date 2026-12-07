@@ -12,7 +12,7 @@
     <meta property="og:url" content="{{ url()->current() }}">
     <meta property="og:type" content="@yield('ogtype', 'website')">
     @yield('head')
-    <link rel="icon" href="{{ asset('favicon.png') }}">
+    <link rel="icon" href="{{ asset('images/branding/im-tech-repair-icon.png') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body style="{{ $store->colors() }}">
@@ -44,6 +44,7 @@
                 @foreach(['home'=>'Home','shop'=>'Shop','services'=>'IT Services','contact'=>'Contact'] as $name=>$label)
                     <a href="{{ route($name) }}" @if(request()->routeIs($name) && !($name === 'shop' && request()->boolean('deals'))) aria-current="page" @endif>{{ $label }}</a>
                 @endforeach
+                <a href="{{ route('home') }}#essentials">Accessories</a>
                 <a href="{{ route('shop',['deals'=>1]) }}" @if(request()->routeIs('shop') && request()->boolean('deals')) aria-current="page" @endif>Deals</a>
             </nav>
             <a class="nav-book" href="{{ route('bookings.create') }}"><x-icon name="calendar-days" /> Book IT support</a>
@@ -53,13 +54,12 @@
 <div class="wrap"><x-notices /></div>
 <main id="main">@yield('content')</main>
 <footer class="site-footer">
+    <x-store-location />
     <div class="wrap footer-grid">
         <div class="stack"><x-logo /><p>Electronics and practical IT support for work, study and home.</p></div>
         <nav class="stack" aria-label="Store links"><h3>Explore</h3><a href="{{ route('shop') }}">Shop products</a><a href="{{ route('services') }}">IT services</a><a href="{{ route('bookings.create') }}">Book support</a><a href="{{ route('contact') }}">Contact</a><a class="admin-link" href="{{ route('owner.login') }}"><x-icon name="lock-keyhole" /> Admin sign-in</a></nav>
         <nav class="stack" aria-label="Business information"><h3>Information</h3>
         @foreach($footerPages as $page)<a href="{{ route('page',$page->slug) }}">{{ $page->title }}</a>@endforeach
-        @if($store->get('email'))<a href="mailto:{{ $store->get('email') }}">{{ $store->get('email') }}</a>@endif
-        @if($store->get('hours'))<p>{{ $store->get('hours') }}</p>@endif
         </nav>
         <form class="stack" method="post" action="{{ route('newsletter.subscribe') }}">
             @csrf<h3>Store updates</h3>

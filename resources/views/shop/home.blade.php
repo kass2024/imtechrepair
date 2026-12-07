@@ -35,7 +35,7 @@
             </a>
             <a class="showcase-link showcase-support" href="{{ route('services') }}">
                 <span class="showcase-symbol"><x-icon name="wrench" /></span>
-                <span><strong>IT repairs &amp; support</strong><span>Remote help or an on-site visit</span></span>
+                <span><strong>IT repairs &amp; support</strong><span>Workshop, remote and on-site help</span></span>
                 <x-icon name="chevron-right" />
             </a>
         </div>
@@ -60,6 +60,9 @@
         </div>
     </section>
     @endif
+
+    <x-accessory-showcase />
+    <x-repair-showcase :services="$repairs" />
 
     @foreach(['Featured products'=>$featured,'Current deals'=>$deals,'New arrivals'=>$new,'Best sellers'=>$bestsellers] as $name=>$products)
         @if($products->isNotEmpty())

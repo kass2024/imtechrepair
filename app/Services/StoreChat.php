@@ -36,8 +36,9 @@ class StoreChat
         $facts = [
             'store' => $this->settings->get('name'),
             'currency' => $this->settings->get('currency'),
+            'shop_address' => $this->settings->get('address'),
             'categories' => Category::orderBy('name')->limit(35)->pluck('name'),
-            'services' => ServiceOffering::where('active', true)->orderBy('name')->limit(16)->get(['name', 'remote', 'onsite']),
+            'services' => ServiceOffering::where('active', true)->orderBy('name')->limit(16)->get(['name', 'remote', 'onsite', 'workshop']),
             'payment_methods_at_checkout' => array_values($this->payments->available()),
             'fulfilment_options' => ShippingRate::where('active', true)->orderBy('name')->limit(12)->get(['name', 'type', 'provinces']),
             'on_site_callout_fee' => Money::display((int) $this->settings->get('callout_fee')),

@@ -25,7 +25,7 @@
 @foreach(\App\Models\Category::whereNull('parent_id')->where('id','!=',$record?->id ?? 0)->orderBy('name')->get() as $category)<option value="{{ $category->id }}" @selected(old('parent_id',$record?->parent_id) == $category->id)>{{ $category->name }}</option>@endforeach</select></label>
 @endif
 @if(in_array($resource,['services','banners'],true))<x-field label="Description" name="description" type="textarea" :value="$record?->description" :required="$resource === 'services'" />@endif
-@if($resource === 'services')<x-check label="Offer remote or phone assistance" name="remote" :checked="$record?->remote ?? true" /><x-check label="Offer on-site visits" name="onsite" :checked="$record?->onsite ?? true" />@endif
+@if($resource === 'services')<x-check label="Offer remote or phone assistance" name="remote" :checked="$record?->remote ?? true" /><x-check label="Offer on-site visits" name="onsite" :checked="$record?->onsite ?? true" /><x-check label="Accept in-store workshop bookings" name="workshop" :checked="$record?->workshop ?? false" />@endif
 @if($resource === 'banners')
     @if($record?->image)<img class="max-w-64 rounded-lg" src="{{ asset($record->image) }}" alt="Current banner">@endif
     <x-field label="Banner image (JPG, PNG, WebP)" name="photo" type="file" accept="image/jpeg,image/png,image/webp" />

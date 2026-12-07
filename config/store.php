@@ -4,13 +4,14 @@ return [
     'timezone' => 'Africa/Johannesburg',
     'provinces' => ['Eastern Cape', 'Free State', 'Gauteng', 'KwaZulu-Natal', 'Limpopo', 'Mpumalanga', 'Northern Cape', 'North West', 'Western Cape'],
     'business' => [
-        'name' => env('APP_NAME', 'IMTECHREPAIR'), 'email' => '', 'owner_email' => '', 'phone' => '', 'whatsapp' => '',
-        'hours' => '', 'address' => '', 'callout_fee' => '45000',
+        'name' => env('APP_NAME', 'IMTECHREPAIR'), 'email' => 'i.mtechrepair@outlook.com', 'owner_email' => '', 'phone' => '+27 65 956 2513', 'whatsapp' => '',
+        'hours' => '', 'address' => '129 Longmarket Street, Cape Town City Centre, Cape Town', 'callout_fee' => '45000',
         'callout_terms' => 'The call-out fee covers technician travel. Labour and parts are quoted separately for your approval.',
-        'announcement' => 'Electronics and expert IT support in South Africa',
-        'currency' => 'ZAR', 'symbol' => 'R', 'tax_bps' => '0', 'logo' => '', 'cod' => '0', 'bank' => '0', 'bank_instructions' => '',
-        'primary' => '#0F172A', 'secondary' => '#2563EB', 'accent' => '#059669', 'promotion' => '#F97316',
+        'announcement' => 'Computer accessories and repairs in Cape Town',
+        'currency' => 'ZAR', 'symbol' => 'R', 'tax_bps' => '0', 'logo' => 'images/branding/im-tech-repair-logo.webp', 'cod' => '0', 'bank' => '0', 'bank_instructions' => '',
+        'primary' => '#202124', 'secondary' => '#75520A', 'accent' => '#D5AA2F', 'promotion' => '#E6BF58',
     ],
+    'default_map_coordinates' => '-33.92432,18.42158',
     'payments' => [
         'payfast' => [
             'enabled' => (bool) env('PAYFAST_ENABLED', false),
