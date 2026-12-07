@@ -237,7 +237,8 @@ class StoreTest extends TestCase
         }
 
         $product = Product::where('slug', 'dell-small-pin-laptop-charger')->sole();
-        $product->update(['stock' => 2]);
+        $this->assertSame(34900, $product->price);
+        $product->update(['price' => null, 'stock' => 2]);
         $url = route('products.show', $product);
         $message = 'Hi, I am interested in '.$product->name.' ('.$product->sku.'). Could you confirm availability and the price in ZAR?';
         $whatsapp = 'https://wa.me/27659562513?text='.rawurlencode($message);
@@ -344,6 +345,53 @@ class StoreTest extends TestCase
         $this->patch(route('owner.bookings.update', $booking), ['status' => 'confirmed', 'confirmed_at' => $data['preferred_at']])->assertRedirect();
         $this->assertSame('confirmed', $booking->fresh()->status);
         Queue::assertPushed(SendStoreEmail::class, fn ($job) => $job->recipient === 'owner@example.test');
+    }
+
+    public function test_owner_can_edit_starter_price_and_manage_a_shared_product_photo(): void
+    {
+        Storage::fake('public');
+        $product = Product::where('slug', 'hdmi-display-cable')->sole();
+        $other = Product::where('slug', 'vga-monitor-cable')->sole();
+        $original = $product->images()->sole();
+        $this->assertSame($original->path, $other->picture);
+
+        $this->get(route('products.show', $product))->assertOk()->assertSee('R99.00');
+        $this->actingAs($this->owner())->get(route('owner.products.edit', $product->id))
+            ->assertOk()->assertSee('Regular price (ZAR)')->assertSee('Remove image');
+
+        $fields = $product->only('name', 'slug', 'sku', 'category_id', 'summary', 'description', 'low_stock');
+        $this->patch(route('owner.products.update', $product->id), $fields + [
+            'price' => '129.95', 'active' => 1, 'photos' => [UploadedFile::fake()->image('new-cable.jpg')],
+        ])->assertSessionHasNoErrors()->assertRedirect();
+
+        $newImage = $product->images()->where('id', '!=', $original->id)->sole();
+        $this->patch(route('owner.products.images.cover', [$other->id, $newImage]))->assertNotFound();
+        $this->patch(route('owner.products.images.cover', [$product->id, $newImage]))->assertRedirect();
+        $this->assertSame($newImage->path, $product->fresh()->picture);
+
+        $this->delete(route('owner.products.images.delete', [$product->id, $original]))->assertRedirect();
+        $this->assertModelMissing($original);
+        $this->assertSame($original->path, $other->fresh()->picture);
+        $this->assertFileExists(public_path($original->path));
+        $this->get(route('products.show', $product))->assertOk()->assertSee('R129.95')->assertSee($newImage->path);
+        $this->assertSame(0, $product->fresh()->stock);
+    }
+
+    public function test_initial_price_migration_fills_missing_prices_and_preserves_owner_prices(): void
+    {
+        $hdmi = Product::where('slug', 'hdmi-display-cable')->sole();
+        $vga = Product::where('slug', 'vga-monitor-cable')->sole();
+        $hdmi->update(['price' => null]);
+        $vga->update(['price' => 20950]);
+        $this->product->update(['price' => null]);
+
+        $migration = require database_path('migrations/2026_01_01_000600_price_the_starter_catalog.php');
+        $migration->up();
+
+        $this->assertSame(9900, $hdmi->fresh()->price);
+        $this->assertSame(20950, $vga->fresh()->price);
+        $this->assertNull($this->product->fresh()->price);
+        $this->assertSame(0, $hdmi->fresh()->stock);
     }
 
     public function test_product_image_validation_stock_adjustment_returns_and_refund_limits(): void

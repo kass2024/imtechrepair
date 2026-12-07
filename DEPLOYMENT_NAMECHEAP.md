@@ -23,7 +23,7 @@ php artisan optimize
 
 When upgrading to the business card and workshop release, run `php artisan db:seed --class=StoreDetailsSeeder --force` after migrating and before optimizing. This adds categories and workshop repairs while preserving existing records.
 
-After migrating to the catalog and WhatsApp release, run `php artisan db:seed --class=StarterCatalogSeeder --force` to add the enquiry catalog. Existing products are preserved. New products appear with a quote option until a staff member approves a selling price and confirms stock.
+After migrating to the catalog and WhatsApp release, run `php artisan db:seed --class=StarterCatalogSeeder --force` to add the enquiry catalog. Existing products are preserved. New products are created with the supplied starting prices in ZAR and zero stock. The price migration fills missing prices on the starter products of an existing installation. Existing selling prices are preserved.
 
 During routine deployments, use `php artisan migrate --force`, then `php artisan optimize`. Preserve the production application key and runtime directories. If interactive SSH is unavailable, use cPanel Terminal or ask the host operator to run the Artisan commands through a private shell. A one-time cPanel cron can run migrations with the account's PHP CLI and write output to a private log. Remove it after verifying `php artisan migrate:status`. Initial owner creation needs an interactive shell. Request account-level shell access or support to run it. Avoid web-accessible setup or migration endpoints.
 

@@ -59,6 +59,8 @@ The StoreDetailsSeeder adds accessory categories and four workshop repair servic
 
 ## Enquiry catalog and WhatsApp
 
-The 122 starter listings represent common types of computers, accessories, storage, networking, cables, printers and components. The listings appear as enquiries until an owner enters a selling price and confirms stock. Prices at checkout and quotes are in South African rand. Product links open a draft WhatsApp message with the product name and SKU.
+The 122 starter listings represent common types of computers, accessories, storage, networking, cables, printers and components. The starter listings have editable starting prices in South African rand. The owner can edit prices and stock, add or remove product photos, and choose the cover shown on shop cards. The listings become available for checkout when stock is entered. Prices at checkout and quotes use rand. Product links open a draft WhatsApp message with the product name and SKU.
 
 The built-in OpenAI ImageGen tool created the illustrated photos in `public/images/catalog`. The prompt requested a warm ivory studio contact sheet of a desktop tower, printer, graphics card, keyboard and mouse, webcam, laptop backpack, network switch, USB-C dock, UPS, memory and SSD, flash drive and memory card, and Ethernet cable, with no branding or text.
+
+Representative South African retail references informed the starting prices for broad product types. Actual models, capacities and supplier costs can differ. [Evetech laptops](https://www.evetech.co.za/laptop-deals-under-r15000-south-africa/l/2182) [Takealot chargers](https://www.takealot.com/astrum-65w-universal-laptop-charger-with-usb-c-14-tips-12-20v-cu/PLID68152162) [GeeWiz HDMI cable](https://www.geewiz.co.za/hdmi-cable/173209-hdmi-to-hdmi-cable-18m-v14.html)

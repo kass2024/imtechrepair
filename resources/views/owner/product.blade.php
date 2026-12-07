@@ -37,13 +37,14 @@
                 <div class="editor-upload">
                     <span class="tile-icon"><x-icon name="upload" /></span>
                     <x-field label="Upload product photos" name="photos[]" type="file" accept="image/jpeg,image/png,image/webp" multiple data-product-photos />
-                    <small>JPEG, PNG or WebP up to 4 MB each. The first photo becomes the cover image.</small>
+                    <small>JPEG, PNG or WebP up to 4 MB each. Select photos, then save the product to upload them.</small>
+                    @if($product->images->isNotEmpty())<a class="text-link" href="#product-gallery">Manage current photos</a>@endif
                     <div class="editor-previews" data-product-previews aria-live="polite" hidden></div>
                 </div>
             </section>
             <section class="panel stack" aria-labelledby="product-pricing-heading">
                 <h2 id="product-pricing-heading">Pricing and inventory</h2>
-                <p class="muted">Leave the regular price blank to take enquiries. Add a selling price in rand and confirm stock to enable checkout.</p>
+                <p class="muted">Edit the regular or sale price and save to update the storefront. Leave the regular price blank to take enquiries.</p>
                 <div class="two">
                     <x-field label="Regular price (ZAR)" name="price" type="number" min="0" step=".01" :value="$product->price !== null ? $money::decimal($product->price) : ''" />
                     <x-field label="Sale price (ZAR, optional)" name="sale_price" type="number" min="0" step=".01" :value="$product->sale_price !== null ? $money::decimal($product->sale_price) : ''" />
@@ -67,10 +68,29 @@
     </form>
     @if($product->exists)
         @if($product->images->isNotEmpty())
-        <section class="panel stack"><h2>Product gallery</h2><div class="actions">
-            @foreach($product->images as $picture)<form class="stack" method="post" action="{{ route('owner.products.images.delete',[$product->id,$picture]) }}" data-confirm="Remove this product image?">@csrf @method('DELETE')
-            <img class="size-24 rounded-lg object-cover" src="{{ asset($picture->path) }}" alt="{{ $picture->alt }}"><button class="btn btn-outline btn-small">Remove image</button></form>@endforeach
-        </div></section>
+        <section class="panel stack" id="product-gallery">
+            <h2>Product gallery</h2>
+            <p class="muted">Choose the cover shown on shop cards, or remove any photo from this product.</p>
+            <div class="actions items-start">
+                @foreach($product->images as $picture)
+                    <div class="stack">
+                        <img class="size-24 rounded-lg object-contain" src="{{ asset($picture->path) }}" alt="{{ $picture->alt }}">
+                        @if($loop->first)
+                            <span class="tag tag-green">Cover photo</span>
+                        @else
+                            <form method="post" action="{{ route('owner.products.images.cover', [$product->id, $picture]) }}">
+                                @csrf @method('PATCH')
+                                <button class="btn btn-outline btn-small">Make cover</button>
+                            </form>
+                        @endif
+                        <form method="post" action="{{ route('owner.products.images.delete', [$product->id, $picture]) }}" data-confirm="Remove this product image?">
+                            @csrf @method('DELETE')
+                            <button class="btn btn-outline btn-small">Remove image</button>
+                        </form>
+                    </div>
+                @endforeach
+            </div>
+        </section>
         @endif
         <section class="panel stack"><h2>Variations</h2><p class="muted">Add options such as size or colour with their own SKU and inventory.</p>
         @foreach($product->variants as $variant)<details><summary class="font-semibold cursor-pointer">{{ $variant->name }} · {{ $variant->sku }}</summary>@include('owner.variant',['variant'=>$variant])</details>@endforeach

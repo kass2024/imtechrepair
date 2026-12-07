@@ -14,7 +14,9 @@ class StarterCatalogSeeder extends Seeder
     {
         $categories = Category::pluck('id', 'slug');
 
-        DB::transaction(function () use ($categories): void {
+        $prices = require __DIR__.'/data/initial-retail-prices.php';
+
+        DB::transaction(function () use ($categories, $prices): void {
             foreach (config('starter-catalog') as $category => $group) {
                 $categoryId = $categories->get($category);
 
@@ -38,7 +40,7 @@ class StarterCatalogSeeder extends Seeder
                         'sku' => $sku,
                         'summary' => $summary,
                         'description' => $summary,
-                        'price' => null,
+                        'price' => isset($prices[$slug]) ? $prices[$slug] * 100 : null,
                         'stock' => 0,
                         'active' => true,
                     ]);

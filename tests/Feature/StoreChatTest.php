@@ -55,6 +55,7 @@ class StoreChatTest extends TestCase
     public function test_chat_returns_an_enquiry_listing_without_claiming_a_price_or_stock(): void
     {
         $product = Product::where('slug', 'vga-monitor-cable')->sole();
+        $product->update(['price' => null]);
         Http::fake(['https://generativelanguage.googleapis.com/*' => Http::response([
             'candidates' => [['content' => ['parts' => [
                 ['text' => json_encode(['reply' => 'Ask the store for a quote.', 'product_ids' => [$product->id]])],

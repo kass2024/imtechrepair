@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.0
+
+- Set editable starting prices in South African rand for the starter catalogue.
+- Added a cover photo control to the owner product gallery. Staff can upload and remove product photos.
+
 ## 0.5.0
 
 - Added 122 enquiry listings across all shop categories and product-specific WhatsApp links.

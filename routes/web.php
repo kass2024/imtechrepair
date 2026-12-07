@@ -76,6 +76,7 @@ Route::prefix('owner')->name('owner.')->middleware(['auth', 'verified', StaffMfa
     Route::post('/products', [OwnerCatalogController::class, 'save'])->can('products')->name('products.store');
     Route::get('/products/{product:id}', [OwnerCatalogController::class, 'edit'])->can('products')->name('products.edit');
     Route::patch('/products/{product:id}', [OwnerCatalogController::class, 'save'])->can('products')->name('products.update');
+    Route::patch('/products/{product:id}/images/{image}/cover', [OwnerCatalogController::class, 'coverImage'])->can('products')->name('products.images.cover');
     Route::delete('/products/{product:id}/images/{image}', [OwnerCatalogController::class, 'deleteImage'])->can('products')->name('products.images.delete');
     Route::post('/products/{product:id}/variants', [OwnerCatalogController::class, 'variant'])->can('products')->name('products.variants.store');
     Route::patch('/products/{product:id}/variants/{variant}', [OwnerCatalogController::class, 'variant'])->can('products')->name('products.variants.update');

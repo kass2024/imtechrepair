@@ -133,13 +133,40 @@ class OwnerCatalogController
     public function deleteImage(Request $request, Product $product, ProductImage $image)
     {
         abort_unless($image->product_id === $product->id, 404);
-        $image->delete();
-        if (str_starts_with($image->path, 'storage/products/')) {
-            Storage::disk('public')->delete(substr($image->path, 8));
+        $path = DB::transaction(function () use ($request, $product, $image) {
+            $product = Product::lockForUpdate()->findOrFail($product->id);
+            $image = $product->images()->whereKey($image->id)->firstOrFail();
+            $image->delete();
+            $this->audit($request, $product, 'product.image_removed');
+
+            return $image->path;
+        }, 3);
+
+        if (str_starts_with($path, 'storage/products/') && ! ProductImage::where('path', $path)->exists()) {
+            Storage::disk('public')->delete(substr($path, 8));
         }
-        $this->audit($request, $product, 'product.image_removed');
 
         return back()->with('status', 'Image removed.');
+    }
+
+    public function coverImage(Request $request, Product $product, ProductImage $image)
+    {
+        abort_unless($image->product_id === $product->id, 404);
+
+        DB::transaction(function () use ($request, $product, $image): void {
+            $product = Product::lockForUpdate()->findOrFail($product->id);
+            $images = $product->images()->get();
+            $cover = $images->findOrFail($image->id);
+
+            $cover->update(['position' => 0]);
+            foreach ($images->reject(fn (ProductImage $picture) => $picture->is($cover))->values() as $index => $picture) {
+                $picture->update(['position' => $index + 1]);
+            }
+
+            $this->audit($request, $product, 'product.cover_updated');
+        }, 3);
+
+        return back()->with('status', 'Cover image updated.');
     }
 
     public function variant(Request $request, Product $product, ?ProductVariant $variant = null)
