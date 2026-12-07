@@ -97,3 +97,5 @@ Route::prefix('owner')->name('owner.')->middleware(['auth', 'verified', StaffMfa
     Route::get('/content/{resource}/{id}', [OwnerSettingsController::class, 'resourceEdit'])->whereNumber('id')->name('resource.edit');
     Route::post('/content/{resource}/{id?}', [OwnerSettingsController::class, 'resourceSave'])->whereNumber('id')->name('resource.save');
 });
+
+Route::fallback(fn () => response()->view('errors.404', [], 404));
