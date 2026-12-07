@@ -26,7 +26,7 @@ class SecurityHeaders
         if (! Vite::isRunningHot()) {
             $response->headers->set('Content-Security-Policy', "default-src 'self'; script-src 'self' 'nonce-{$nonce}'; style-src 'self' 'nonce-{$nonce}'; style-src-attr 'unsafe-inline'; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; frame-src https://www.google.com; form-action 'self' https://www.payfast.co.za https://sandbox.payfast.co.za");
         }
-        if ($request->is('owner*', 'account*', 'orders/*', 'booking/*', 'cart', 'checkout', 'checkout/*', 'login', 'register', 'forgot-password', 'reset-password/*', 'two-factor-challenge', 'email/*', 'user/*', 'wishlist', 'newsletter/*')) {
+        if ($request->is('store/chat*', 'owner*', 'account*', 'orders/*', 'booking/*', 'cart', 'checkout', 'checkout/*', 'login', 'register', 'forgot-password', 'reset-password/*', 'two-factor-challenge', 'email/*', 'user/*', 'wishlist', 'newsletter/*')) {
             $response->headers->set('X-Robots-Tag', 'noindex, nofollow');
             $response->headers->set('Cache-Control', 'private, no-store');
             $response->headers->set('Referrer-Policy', 'no-referrer');

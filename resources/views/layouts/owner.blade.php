@@ -25,6 +25,7 @@
                 'Customers & support' => [
                     ['bookings','owner.bookings',null,'Bookings','calendar-days'],
                     ['messages','owner.messages',null,'Messages','inbox'],
+                    ['messages','owner.chats',null,'Shop chats','messages-square'],
                     ['customers','owner.customers',null,'Customers','users'],
                 ],
                 'Content & settings' => [

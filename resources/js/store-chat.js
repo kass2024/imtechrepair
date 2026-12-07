@@ -1,22 +1,37 @@
-const panelRoot = document.querySelector('[data-store-chat]');
+const root = document.querySelector('[data-store-chat]');
 
-if (panelRoot) {
-    const panel = panelRoot.querySelector('#store-chat-panel');
-    const toggle = panelRoot.querySelector('[data-chat-toggle]');
-    const close = panelRoot.querySelector('[data-chat-close]');
-    const form = panelRoot.querySelector('[data-chat-form]');
+if (root) {
+    const panel = document.querySelector('#store-chat-panel');
+    const toggle = root.querySelector('[data-chat-toggle]');
+    const close = root.querySelector('[data-chat-close]');
+    const restart = root.querySelector('[data-chat-new]');
+    const form = root.querySelector('[data-chat-form]');
     const field = form.elements.message;
     const submit = form.querySelector('button[type=submit]');
-    const log = panelRoot.querySelector('[data-chat-history]');
-    const chips = [...panelRoot.querySelectorAll('[data-chat-example]')];
-    const token = form.elements._token.value;
-    const turns = [];
+    const log = root.querySelector('[data-chat-history]');
+    const welcome = root.querySelector('[data-chat-welcome]');
+    const chips = Array.from(root.querySelectorAll('[data-chat-example]'));
+    const csrf = form.elements._token.value;
     let inFlight = false;
+    let loaded = false;
+    let retry = null;
+
+    function setBusy(busy) {
+        inFlight = busy;
+        submit.disabled = busy;
+        restart.disabled = busy;
+        chips.forEach((chip) => { chip.disabled = busy; });
+    }
+
+    function scrollLog() {
+        log.scrollTop = log.scrollHeight;
+    }
 
     function setOpen(open) {
         panel.hidden = !open;
         toggle.setAttribute('aria-expanded', String(open));
-        (open ? field : toggle).focus();
+        (open ? field : toggle).focus({ preventScroll: true });
+        if (open && !loaded && !inFlight) restore();
     }
 
     function bubble(message, role) {
@@ -25,31 +40,120 @@ if (panelRoot) {
         if (role === 'user') paragraph.classList.add('store-chat-user');
         paragraph.textContent = message;
         log.append(paragraph);
-        log.scrollTop = log.scrollHeight;
+        scrollLog();
         return paragraph;
     }
 
-    function addProducts(products) {
+    function internalUrl(value, product = false) {
+        try {
+            const url = new URL(value, location.origin);
+            if (url.origin !== location.origin) return null;
+            if (product && !url.pathname.startsWith('/shop/')) return null;
+            return url.href;
+        } catch {
+            return null;
+        }
+    }
+
+    function addProducts(products = []) {
         const list = document.createElement('ul');
         list.className = 'store-chat-products';
-        for (const product of products ?? []) {
-            const url = new URL(product.url, location.origin);
-            if (url.origin !== location.origin || !url.pathname.startsWith('/shop/')) continue;
-            const row = document.createElement('li');
+        for (const product of products) {
+            const url = internalUrl(product.url, true);
+            if (!url) continue;
+            const item = document.createElement('li');
             const link = document.createElement('a');
-            link.href = url.href;
-            link.textContent = product.name + ' · ' + product.price;
-            row.append(link);
-            list.append(row);
+            link.href = url;
+            const photo = internalUrl(product.image);
+            if (product.image && photo) {
+                const image = document.createElement('img');
+                image.src = photo;
+                image.alt = '';
+                image.loading = 'lazy';
+                link.append(image);
+            }
+            const info = document.createElement('span');
+            const name = document.createElement('strong');
+            const price = document.createElement('span');
+            const stock = document.createElement('small');
+            name.textContent = product.name;
+            price.textContent = product.price;
+            stock.textContent = product.availability;
+            stock.className = 'store-chat-product-stock';
+            if (product.availability === 'In stock') stock.classList.add('store-chat-in-stock');
+            info.append(name, price, stock);
+            link.append(info);
+            item.append(link);
+            list.append(item);
         }
         if (list.childElementCount) log.append(list);
-        log.scrollTop = log.scrollHeight;
+    }
+
+    function addActions(actions = []) {
+        const group = document.createElement('div');
+        group.className = 'store-chat-actions';
+        for (const action of actions) {
+            const url = internalUrl(action.url);
+            if (!url) continue;
+            const link = document.createElement('a');
+            link.href = url;
+            link.textContent = action.label;
+            group.append(link);
+        }
+        if (group.childElementCount) log.append(group);
+        scrollLog();
+    }
+
+    function renderAnswer(data, pending = null) {
+        const text = data.reply || 'No reply was recorded. You can send your question again or contact the store.';
+        if (pending) {
+            pending.textContent = text;
+            pending.classList.remove('store-chat-pending');
+        } else {
+            bubble(text, 'assistant');
+        }
+        addProducts(data.products ?? []);
+        addActions(data.actions ?? []);
+    }
+
+    async function restore() {
+        setBusy(true);
+        try {
+            const response = await fetch(root.dataset.historyEndpoint, { headers: { Accept: 'application/json' }, cache: 'no-store' });
+            if (!response.ok) return;
+            const data = await response.json();
+            welcome.hidden = data.turns.length > 0;
+            for (const turn of data.turns) {
+                bubble(turn.message, 'user');
+                renderAnswer(turn);
+            }
+            loaded = true;
+        } catch {
+            // Keep the composer available if the earlier transcript cannot be loaded.
+        } finally {
+            setBusy(false);
+        }
+    }
+
+    async function sendJson(url, body = {}) {
+        const response = await fetch(url, {
+            method: 'POST',
+            headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf },
+            body: JSON.stringify(body),
+        });
+        return [response, await response.json()];
     }
 
     toggle.addEventListener('click', () => setOpen(panel.hidden));
     close.addEventListener('click', () => setOpen(false));
-    panelRoot.addEventListener('keydown', event => {
+    root.addEventListener('keydown', (event) => {
         if (event.key === 'Escape' && !panel.hidden) setOpen(false);
+    });
+    field.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
+            event.preventDefault();
+            if (!inFlight) form.requestSubmit();
+        }
     });
     for (const chip of chips) {
         chip.addEventListener('click', () => {
@@ -57,40 +161,58 @@ if (panelRoot) {
             form.requestSubmit();
         });
     }
-    form.addEventListener('submit', async event => {
+    restart.addEventListener('click', async () => {
+        if (inFlight) return;
+        setBusy(true);
+        try {
+            const [response] = await sendJson(root.dataset.newEndpoint);
+            if (!response.ok) throw new Error('New conversation could not be started');
+            log.replaceChildren(welcome);
+            welcome.hidden = false;
+            loaded = true;
+            retry = null;
+            field.value = '';
+            field.focus({ preventScroll: true });
+        } catch {
+            bubble('A new conversation could not be started. Try again in a moment.', 'assistant');
+        } finally {
+            setBusy(false);
+        }
+    });
+
+    form.addEventListener('submit', async (event) => {
         event.preventDefault();
         const message = field.value.trim();
         if (!message || inFlight) return;
-        inFlight = true;
-        submit.disabled = true;
-        chips.forEach(chip => { chip.disabled = true; });
+        setBusy(true);
+        loaded = true;
+        welcome.hidden = true;
+        const requestId = retry?.message === message ? retry.id : globalThis.crypto?.randomUUID?.();
+        retry = null;
         field.value = '';
-        bubble(message, 'user');
-        const pending = bubble('Looking that up…', 'assistant');
+        const userBubble = bubble(message, 'user');
+        const pending = bubble('Checking the catalogue…', 'assistant');
+        pending.classList.add('store-chat-pending');
         try {
-            const response = await fetch(panelRoot.dataset.endpoint, {
-                method: 'POST',
-                headers: {'Accept': 'application/json', 'Content-Type': 'application/json', 'X-CSRF-TOKEN': token},
-                body: JSON.stringify({message, history: turns.slice(-4)}),
-            });
-            const data = await response.json();
-            if (!response.ok) {
-                const explanation = data.errors?.message?.[0] || data.message;
-                pending.textContent = response.status === 419 ? 'Refresh the page to reopen chat.' :
-                    (explanation || 'Chat is unavailable. Please contact the store.');
-                return;
+            const [response, data] = await sendJson(root.dataset.endpoint, { message, request_id: requestId });
+            if (data.reply) {
+                renderAnswer(data, pending);
+            } else {
+                userBubble.remove();
+                pending.classList.remove('store-chat-pending');
+                pending.textContent = response.status === 419 ? 'Refresh the page to reconnect to chat.'
+                    : (data.errors?.message?.[0] || data.message || 'We could not send your message.');
+                if (!field.value) field.value = message;
             }
-            pending.textContent = data.reply;
-            turns.push({role:'user', message}, {role:'assistant', message:data.reply.slice(0, 400)});
-            if (turns.length > 4) turns.splice(0, turns.length - 4);
-            addProducts(data.products);
         } catch {
-            pending.textContent = 'Chat is unavailable. Please contact the store.';
+            userBubble.remove();
+            pending.classList.remove('store-chat-pending');
+            pending.textContent = 'The connection was interrupted. Send your message again to retry.';
+            if (!field.value) field.value = message;
+            retry = { message, id: requestId };
         } finally {
-            submit.disabled = false;
-            chips.forEach(chip => { chip.disabled = false; });
-            inFlight = false;
-            log.scrollTop = log.scrollHeight;
+            setBusy(false);
+            scrollLog();
         }
     });
 }

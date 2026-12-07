@@ -4,6 +4,7 @@ use App\Http\Controllers\AccountController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\OwnerAccessController;
 use App\Http\Controllers\OwnerCatalogController;
+use App\Http\Controllers\OwnerChatController;
 use App\Http\Controllers\OwnerOperationsController;
 use App\Http\Controllers\OwnerSettingsController;
 use App\Http\Controllers\PayfastController;
@@ -15,7 +16,9 @@ use App\Http\Middleware\StaffMfa;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [StorefrontController::class, 'home'])->name('home');
-Route::post('/store/chat', StoreChatController::class)->middleware('throttle:store-chat')->name('store.chat');
+Route::get('/store/chat', [StoreChatController::class, 'history'])->middleware('throttle:60,1')->block(25, 25)->name('store.chat.history');
+Route::post('/store/chat', StoreChatController::class)->middleware('throttle:store-chat')->block(25, 25)->name('store.chat');
+Route::post('/store/chat/new', [StoreChatController::class, 'newConversation'])->middleware('throttle:10,1')->block(25, 25)->name('store.chat.new');
 Route::get('/shop', [StorefrontController::class, 'shop'])->name('shop');
 Route::get('/shop/suggestions', [StorefrontController::class, 'suggestions'])->middleware('throttle:50,1')->name('suggestions');
 Route::get('/shop/{product}', [StorefrontController::class, 'product'])->name('products.show');
@@ -90,6 +93,9 @@ Route::prefix('owner')->name('owner.')->middleware(['auth', 'verified', StaffMfa
     Route::get('/bookings/{booking}', [OwnerOperationsController::class, 'editBooking'])->can('bookings')->name('bookings.edit');
     Route::patch('/bookings/{booking}', [OwnerOperationsController::class, 'saveBooking'])->can('bookings')->name('bookings.update');
     Route::get('/bookings/{booking}/photo', [OwnerOperationsController::class, 'photo'])->can('bookings')->name('bookings.photo');
+    Route::get('/chats', [OwnerChatController::class, 'index'])->can('messages')->name('chats');
+    Route::get('/chats/{conversation}', [OwnerChatController::class, 'show'])->whereNumber('conversation')->can('messages')->name('chats.show');
+    Route::patch('/chats/{conversation}/review', [OwnerChatController::class, 'review'])->whereNumber('conversation')->can('messages')->name('chats.review');
     Route::get('/messages', [OwnerOperationsController::class, 'messages'])->can('messages')->name('messages');
     Route::get('/messages/{inquiry}', [OwnerOperationsController::class, 'editMessage'])->can('messages')->name('messages.edit');
     Route::patch('/messages/{inquiry}', [OwnerOperationsController::class, 'saveMessage'])->can('messages')->name('messages.update');

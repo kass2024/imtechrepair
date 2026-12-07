@@ -55,3 +55,7 @@
 .icon-upload:before { content: "\e19d"; }
 .icon-external-link:before { content: "\e0bd"; }
 .icon-plus:before { content: "\e140"; }
+.icon-messages-square:before { content: "\e411"; }
+.icon-send:before { content: "\e155"; }
+.icon-sparkles:before { content: "\e416"; }
+.icon-square-pen:before { content: "\e175"; }

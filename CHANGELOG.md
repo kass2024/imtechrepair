@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.0
+
+- Redesigned the Gemini chat with targeted product matching, budget filters and stock cards.
+- Added conversation history and a staff-only searchable Shop chats inbox.
+
 ## 0.6.0
 
 - Set editable starting prices in South African rand for the starter catalogue.
