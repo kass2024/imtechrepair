@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0
+
+- Redesigned the storefront with a prominent search bar, original category photography and sale filters.
+- Added a dedicated staff login and one-time local owner setup.
+- Reworked the owner dashboard, product catalog filters and editor with image previews and explicit publishing controls.
+
 ## 0.1.0
 
 - First local release of the owner-operated IMTECHREPAIR storefront and support booking platform.

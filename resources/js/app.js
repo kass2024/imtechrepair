@@ -104,3 +104,29 @@ if (savedAddress) {
         }
     });
 }
+
+const photoInput = document.querySelector('[data-product-photos]');
+if (photoInput) {
+    const previews = document.querySelector('[data-product-previews]');
+    let selection = 0;
+    photoInput.addEventListener('change', () => {
+        const currentSelection = ++selection;
+        const files = [...photoInput.files].slice(0, 8).filter(
+            file => ['image/jpeg', 'image/png', 'image/webp'].includes(file.type) && file.size <= 4 * 1024 * 1024,
+        );
+        previews.replaceChildren();
+        previews.hidden = files.length === 0;
+        for (const file of files) {
+            const photo = document.createElement('img');
+            photo.alt = file.name;
+            const reader = new FileReader();
+            reader.addEventListener('load', () => {
+                if (selection === currentSelection) {
+                    photo.src = reader.result;
+                    previews.append(photo);
+                }
+            });
+            reader.readAsDataURL(file);
+        }
+    });
+}

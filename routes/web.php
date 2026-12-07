@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\OwnerAccessController;
 use App\Http\Controllers\OwnerCatalogController;
 use App\Http\Controllers\OwnerOperationsController;
 use App\Http\Controllers\OwnerSettingsController;
@@ -57,6 +58,11 @@ Route::middleware('auth')->group(function () {
         ->middleware('throttle:8,1')->name('account.security.change');
     Route::post('/shop/{product}/reviews', [AccountController::class, 'review'])->middleware(['verified', 'throttle:5,1'])->name('reviews.store');
 });
+
+Route::get('/owner/login', [OwnerAccessController::class, 'login'])->name('owner.login');
+Route::post('/owner/login', [OwnerAccessController::class, 'authenticate'])->middleware(['guest', 'throttle:login'])->name('owner.login.store');
+Route::get('/owner/setup', [OwnerAccessController::class, 'setup'])->middleware('guest')->name('owner.setup');
+Route::post('/owner/setup', [OwnerAccessController::class, 'create'])->middleware(['guest', 'throttle:5,1'])->name('owner.setup.store');
 
 Route::prefix('owner')->name('owner.')->middleware(['auth', 'verified', StaffMfa::class])->group(function () {
     Route::get('/', [OwnerOperationsController::class, 'dashboard'])->can('dashboard')->name('dashboard');

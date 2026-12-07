@@ -46,10 +46,11 @@ class StorefrontController
     {
         $filters = $request->validate(['q' => 'nullable|string|max:100', 'category' => 'nullable|string|max:100', 'brand' => 'nullable|string|max:100',
             'min' => ['nullable', 'regex:/\A\d{1,9}(?:\.\d{1,2})?\z/'], 'max' => ['nullable', 'regex:/\A\d{1,9}(?:\.\d{1,2})?\z/'],
-            'rating' => 'nullable|integer|min:1|max:5', 'stock' => 'nullable|boolean', 'sort' => ['nullable', Rule::in(['latest', 'price-asc', 'price-desc', 'name'])],
+            'rating' => 'nullable|integer|min:1|max:5', 'stock' => 'nullable|boolean', 'deals' => 'nullable|boolean', 'sort' => ['nullable', Rule::in(['latest', 'price-asc', 'price-desc', 'name'])],
             'view' => ['nullable', Rule::in(['grid', 'list'])]]);
         $query = $this->products();
         $this->search($query, $filters['q'] ?? null);
+        $query->when($filters['deals'] ?? false, fn (Builder $products) => $products->whereNotNull('sale_price'));
         $query->when($filters['category'] ?? null, fn (Builder $q, string $slug) => $q->whereHas('category',
             fn (Builder $category) => $category->where('slug', $slug)->orWhereIn('parent_id', Category::where('slug', $slug)->select('id'))));
         $query->when($filters['brand'] ?? null, fn (Builder $q, string $slug) => $q->whereHas('brand', fn (Builder $brand) => $brand->where('slug', $slug)));

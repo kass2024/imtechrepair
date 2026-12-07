@@ -3,6 +3,8 @@
 @import './icons.css';
 @import './store.css';
 @import './commerce.css';
+@import './retail.css';
+@import './management.css';
 @source '../views';
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views';
 

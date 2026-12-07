@@ -27,11 +27,11 @@
         <form class="search" method="get" action="{{ route('shop') }}" data-search="{{ route('suggestions') }}" role="search">
             <x-icon name="search" class="search-icon" />
             <input type="search" name="q" aria-label="Search products" placeholder="Search laptops, accessories and more" maxlength="100" value="{{ request()->routeIs('shop') && is_string(request('q')) ? request('q') : '' }}" autocomplete="off">
-            <button class="btn btn-primary">Search</button>
+            <button class="btn search-submit">Search</button>
             <div class="suggestions" data-suggestions aria-label="Search suggestions" hidden></div>
         </form>
         <div class="header-actions">
-            <a class="icon-button" href="{{ auth()->check() ? route('account') : route('login') }}" aria-label="Account"><x-icon name="user-round" /></a>
+            <a class="icon-button header-account" href="{{ auth()->check() ? route('account') : route('login') }}" aria-label="{{ auth()->check() ? 'Account' : 'Sign in' }}"><x-icon name="user-round" /> <span>{{ auth()->check() ? 'Account' : 'Sign in' }}</span></a>
             <a class="icon-button" href="{{ route('wishlist') }}" aria-label="Wishlist"><x-icon name="heart" /></a>
             <a class="icon-button" href="{{ route('cart') }}" aria-label="Cart with {{ $cartCount }} items"><x-icon name="shopping-cart" />@if($cartCount)<span class="count" aria-hidden="true">{{ $cartCount }}</span>@endif</a>
             <button class="icon-button mobile-menu" type="button" aria-label="Navigation" x-bind:aria-expanded="open" aria-controls="store-nav" @click="toggle"><x-icon name="menu" /></button>
@@ -40,10 +40,11 @@
     <div class="nav-line" id="store-nav" x-bind:class="classes">
         <div class="wrap nav-inner">
             <nav class="nav-links" aria-label="Main navigation">
-                <a class="category-nav" href="{{ route('shop') }}#filters"><x-icon name="layout-grid" /> All categories</a>
+                <a class="category-nav" href="{{ route('home') }}#categories"><x-icon name="layout-grid" /> Categories</a>
                 @foreach(['home'=>'Home','shop'=>'Shop','services'=>'IT Services','contact'=>'Contact'] as $name=>$label)
-                    <a href="{{ route($name) }}" @if(request()->routeIs($name)) aria-current="page" @endif>{{ $label }}</a>
+                    <a href="{{ route($name) }}" @if(request()->routeIs($name) && !($name === 'shop' && request()->boolean('deals'))) aria-current="page" @endif>{{ $label }}</a>
                 @endforeach
+                <a href="{{ route('shop',['deals'=>1]) }}" @if(request()->routeIs('shop') && request()->boolean('deals')) aria-current="page" @endif>Deals</a>
             </nav>
             <a class="nav-book" href="{{ route('bookings.create') }}"><x-icon name="calendar-days" /> Book IT support</a>
         </div>
@@ -54,7 +55,7 @@
 <footer class="site-footer">
     <div class="wrap footer-grid">
         <div class="stack"><x-logo /><p>Electronics and practical IT support for work, study and home.</p></div>
-        <nav class="stack" aria-label="Store links"><h3>Explore</h3><a href="{{ route('shop') }}">Shop products</a><a href="{{ route('services') }}">IT services</a><a href="{{ route('bookings.create') }}">Book support</a><a href="{{ route('contact') }}">Contact</a></nav>
+        <nav class="stack" aria-label="Store links"><h3>Explore</h3><a href="{{ route('shop') }}">Shop products</a><a href="{{ route('services') }}">IT services</a><a href="{{ route('bookings.create') }}">Book support</a><a href="{{ route('contact') }}">Contact</a><a class="admin-link" href="{{ route('owner.login') }}"><x-icon name="lock-keyhole" /> Admin sign-in</a></nav>
         <nav class="stack" aria-label="Business information"><h3>Information</h3>
         @foreach($footerPages as $page)<a href="{{ route('page',$page->slug) }}">{{ $page->title }}</a>@endforeach
         @if($store->get('email'))<a href="mailto:{{ $store->get('email') }}">{{ $store->get('email') }}</a>@endif

@@ -4,7 +4,7 @@ const context = await browser.newContext({bypassCSP:true});
 const page = await context.newPage();
 const findings = [];
 try {
-  for (const path of ['/', '/shop', '/shop/14-pro-laptop', '/services', '/book-support', '/contact', '/login']) {
+  for (const path of ['/', '/shop', '/shop/14-pro-laptop', '/services', '/book-support', '/contact', '/login', '/owner/login']) {
     const response=await page.goto('http://127.0.0.1:8045'+path, {waitUntil:'networkidle'});
     if (!response.ok()) throw new Error(path+' returned '+response.status());
     await page.addScriptTag({path:'node_modules/axe-core/axe.min.js'});

@@ -1,6 +1,9 @@
 # Owner guide
 
-Sign in from **Account**, open **Security** and confirm your authenticator before entering **Owner dashboard**. The initial owner account is created through the private Artisan command in [Installation](INSTALLATION.md).
+Open **Admin sign-in** in the storefront footer or visit /owner/login. On the local preview, choose **Create the first owner account** to set your own password. This setup is available from the local machine until the first staff account exists. Use the private Artisan command in [Installation](INSTALLATION.md) to provision the owner on hosting.
+
+After signing in, confirm your authenticator to enter **Dashboard**. Select **Add product**, enter the SKU and details, upload photos, set the price and stock, and choose whether to publish the listing. Find and change existing listings in **Products**.
+
 
 | Task | Where to go |
 | --- | --- |

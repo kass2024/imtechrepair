@@ -218,7 +218,7 @@ class StoreTest extends TestCase
         $this->assertSame(45000, $booking->callout_fee);
         Storage::disk('local')->assertExists($booking->attachment);
         $this->get(route('bookings.show', $booking->public_token))->assertOk()->assertSee('R450.00');
-        $this->get(route('owner.bookings.photo', $booking))->assertRedirect(route('login'));
+        $this->get(route('owner.bookings.photo', $booking))->assertRedirect(route('owner.login'));
         $this->actingAs($this->owner())->get(route('owner.bookings.edit', $booking))->assertOk();
         $this->get(route('owner.bookings.photo', $booking))->assertOk()->assertDownload($booking->reference.'.webp');
         $this->patch(route('owner.bookings.update', $booking), ['status' => 'confirmed', 'confirmed_at' => $data['preferred_at']])->assertRedirect();
@@ -238,6 +238,7 @@ class StoreTest extends TestCase
         $product = Product::where('sku', 'NEW-PROD')->firstOrFail();
         Storage::disk('public')->assertExists(substr($product->images()->firstOrFail()->path, 8));
         $this->get(route('owner.products.edit', $product->id))->assertOk();
+        $this->get(route('products.show', $product))->assertOk()->assertSee($product->name);
         $this->post(route('owner.inventory.adjust', $product->id), ['quantity' => -3, 'reason' => 'stock_out'])->assertSessionHasErrors('quantity');
         $this->post(route('owner.inventory.adjust', $product->id), ['quantity' => 3, 'reason' => 'stock_in'])->assertRedirect();
         $this->assertSame(5, $product->fresh()->stock);

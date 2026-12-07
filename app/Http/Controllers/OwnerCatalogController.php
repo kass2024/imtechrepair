@@ -26,12 +26,19 @@ class OwnerCatalogController
 
     public function index(Request $request)
     {
-        $query = $request->validate(['q' => 'nullable|string|max:100'])['q'] ?? null;
-        $products = Product::with(['category', 'variants'])->when($query, fn ($products, $term) => $products
-            ->where(fn ($q) => $q->where('name', 'like', '%'.$term.'%')->orWhere('sku', 'like', '%'.$term.'%')))
+        $filters = $request->validate([
+            'q' => 'nullable|string|max:100',
+            'state' => ['nullable', Rule::in(['published', 'draft'])],
+        ]);
+        $query = $filters['q'] ?? null;
+        $state = $filters['state'] ?? null;
+        $products = Product::with(['category', 'variants', 'images'])
+            ->when($query !== null, fn ($products) => $products->where(fn ($q) => $q
+                ->where('name', 'like', '%'.$query.'%')->orWhere('sku', 'like', '%'.$query.'%')))
+            ->when($state, fn ($products) => $products->where('active', $state === 'published'))
             ->latest('id')->paginate(20)->withQueryString();
 
-        return view('owner.products', compact('products', 'query'));
+        return view('owner.products', compact('products', 'query', 'state'));
     }
 
     public function edit(?Product $product = null)

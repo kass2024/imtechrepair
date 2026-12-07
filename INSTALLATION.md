@@ -31,11 +31,10 @@ php artisan key:generate
 php artisan migrate --seed
 php artisan storage:link
 php artisan db:seed --class=DemoStoreSeeder
-php artisan store:owner owner@example.test
 php artisan serve --host=127.0.0.1 --port=8045
 ```
 
-Generate the key only for a new installation. `DemoStoreSeeder` is optional and provides illustrative sample product records and collection payment for the local preview. Use the prompted owner name and a private password. After signing in, use **Security** to enroll and confirm your authenticator. For local email testing, start a worker and inspect the local Laravel log.
+Generate the key only for a new installation. `DemoStoreSeeder` is optional and provides illustrative sample product records and collection payment for the local preview. Open **Admin sign-in** at /owner/login after starting the local server. Select **Create the first owner account** to choose your password. Alternatively create the owner from the terminal with php artisan store:owner owner@example.test. After signing in, use **Security** to enroll and confirm your authenticator. For local email testing, start a worker and inspect the local Laravel log.
 
 ```sh
 php artisan queue:work --stop-when-empty

@@ -2,7 +2,7 @@
 @section('title','Shop electronics')
 @section('content')
 <div class="wrap page-content">
-    <header class="page-head"><div class="crumbs"><a href="{{ route('home') }}">Home</a> / Shop</div><h1>Shop electronics</h1><p class="lead">Computers, storage, networking and everyday accessories.</p></header>
+    <header class="page-head"><div class="crumbs"><a href="{{ route('home') }}">Home</a> / Shop</div><h1>{{ !empty($filters['deals']) ? 'Tech deals' : 'Shop electronics' }}</h1><p class="lead">Computers, storage, networking and everyday accessories.</p></header>
     <div class="catalog-layout">
         <form method="get" action="{{ route('shop') }}" class="panel stack" id="filters">
             <h2>Filters</h2>
@@ -12,6 +12,7 @@
             <x-field label="Minimum price" name="min" type="number" min="0" step=".01" :value="$filters['min'] ?? null" />
             <x-field label="Maximum price" name="max" type="number" min="0" step=".01" :value="$filters['max'] ?? null" />
             <label class="field">Rating<select name="rating"><option value="">Any rating</option>@foreach([5,4,3,2,1] as $rating)<option value="{{ $rating }}" @selected(($filters['rating'] ?? '') == $rating)>{{ $rating }} stars and up</option>@endforeach</select></label>
+            <x-check label="On sale only" name="deals" :checked="(bool) ($filters['deals'] ?? false)" />
             <x-check label="In stock only" name="stock" :checked="(bool) ($filters['stock'] ?? false)" />
             <label class="field">Sort by<select name="sort">@foreach(['latest'=>'Newest','price-asc'=>'Price, low to high','price-desc'=>'Price, high to low','name'=>'Product name'] as $key=>$value)<option value="{{ $key }}" @selected(($filters['sort'] ?? 'latest') === $key)>{{ $value }}</option>@endforeach</select></label>
             <input type="hidden" name="view" value="{{ $filters['view'] ?? 'grid' }}">

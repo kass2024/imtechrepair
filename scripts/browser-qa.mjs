@@ -21,8 +21,9 @@ try {
     assert.equal(await desktop.locator('.hero h1').evaluate(el => getComputedStyle(el).color),'rgb(255, 255, 255)');
     await desktop.screenshot({path:'dist/desktop-qa.png',fullPage:true});
     assert.equal(await desktop.getByRole('heading',{name:'Better tech. Better support.'}).isVisible(),true);
-    const bounds = await desktop.locator('.hero').boundingBox();
+    const bounds = await desktop.locator('.store-showcase').boundingBox();
     assert(bounds.width > 1100);
+    assert((await desktop.locator('.category-art img').count()) >= 6);
     const input = desktop.getByRole('searchbox',{name:'Search products'});
     await input.fill('laptop');
     await desktop.locator('[data-suggestions] a').first().waitFor();
