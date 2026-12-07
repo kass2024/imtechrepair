@@ -60,7 +60,7 @@ class OwnerCatalogController
             'barcode' => 'nullable|string|max:80',
             'category_id' => 'required|exists:categories,id', 'brand_id' => 'nullable|exists:brands,id',
             'summary' => 'required|string|max:500', 'description' => 'required|string|max:15000', 'specs' => 'nullable|string|max:4000',
-            'price' => ['required', 'regex:'.self::AMOUNT], 'sale_price' => ['nullable', 'regex:'.self::AMOUNT],
+            'price' => ['nullable', 'regex:'.self::AMOUNT], 'sale_price' => ['nullable', 'regex:'.self::AMOUNT],
             'cost_price' => ['nullable', 'regex:'.self::AMOUNT], 'stock' => 'nullable|integer|min:0|max:1000000',
             'low_stock' => 'required|integer|min:0|max:1000000', 'weight_grams' => 'nullable|integer|min:0|max:10000000',
             'dimensions' => 'nullable|string|max:100', 'active' => 'nullable|boolean', 'featured' => 'nullable|boolean',
@@ -69,6 +69,9 @@ class OwnerCatalogController
         ]);
         foreach (['price', 'sale_price', 'cost_price'] as $key) {
             $data[$key] = isset($data[$key]) ? Money::minor($data[$key]) : null;
+        }
+        if ($data['sale_price'] !== null && $data['price'] === null) {
+            throw ValidationException::withMessages(['price' => 'Enter a regular price before adding a sale price.']);
         }
         if ($data['sale_price'] !== null && $data['sale_price'] >= $data['price']) {
             throw ValidationException::withMessages(['sale_price' => 'The sale price must be lower than the regular price.']);

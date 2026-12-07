@@ -25,7 +25,7 @@
                             <span><strong class="text-link">{{ $product->name }}</strong><small>{{ $product->sku }}</small></span>
                         </a></td>
                         <td>{{ $product->category->name }}</td>
-                        <td>{{ \App\Support\Money::display($product->current_price) }}</td>
+                        <td>{{ $product->price === null ? 'On request' : \App\Support\Money::display($product->current_price) }}</td>
                         <td>{{ $product->variants->isEmpty() ? $product->stock : $product->variants->where('active', true)->sum('stock') }}</td>
                         <td><span class="tag {{ $product->active ? 'tag-green' : '' }}">{{ $product->active ? 'Published' : 'Draft' }}</span></td>
                     </tr>

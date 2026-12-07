@@ -50,7 +50,7 @@ class Product extends Model
 
     public function scopeInStock(Builder $query): Builder
     {
-        return $query->where(fn (Builder $query) => $query
+        return $query->whereNotNull('price')->where(fn (Builder $query) => $query
             ->where(fn (Builder $simple) => $simple->doesntHave('variants')->where('stock', '>', 0))
             ->orWhereHas('variants', fn (Builder $variants) => $variants->where('active', true)->where('stock', '>', 0)));
     }
@@ -60,14 +60,16 @@ class Product extends Model
         return 'slug';
     }
 
-    public function getCurrentPriceAttribute(): int
+    public function getCurrentPriceAttribute(): ?int
     {
         return $this->sale_price ?? $this->price;
     }
 
     public function getAvailableAttribute(): bool
     {
-        return $this->variants->isEmpty() ? $this->stock > 0 : $this->variants->contains(fn (ProductVariant $variant) => $variant->active && $variant->stock > 0);
+        return $this->price !== null && ($this->variants->isEmpty()
+            ? $this->stock > 0
+            : $this->variants->contains(fn (ProductVariant $variant) => $variant->active && $variant->stock > 0));
     }
 
     public function getPictureAttribute(): ?string

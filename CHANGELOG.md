@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.0
+
+- Added 122 enquiry listings across all shop categories and product-specific WhatsApp links.
+- Added nullable selling prices so the owner can request quotes before approving a rand price for checkout.
+
 ## 0.4.0
 
 - Applied the supplied business-card logo and colours across the storefront and owner workspace.

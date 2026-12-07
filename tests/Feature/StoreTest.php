@@ -79,7 +79,7 @@ class StoreTest extends TestCase
         $this->get('/sitemap.xml')->assertOk()->assertSee($this->product->slug);
         $this->product->update(['active' => false]);
         $this->get('/shop/'.$this->product->slug)->assertNotFound();
-        $this->getJson('/shop/suggestions?q=Gra')->assertExactJson([]);
+        $this->getJson('/shop/suggestions?q=Gra')->assertOk()->assertJsonMissing(['name' => $this->product->name]);
     }
 
     public function test_registration_login_password_reset_and_owner_permission_boundaries(): void
@@ -228,6 +228,42 @@ class StoreTest extends TestCase
         $this->assertSame('payment_confirmed', $order->fresh()->status);
         $this->assertDatabaseCount('payment_webhook_events', 1);
         $this->assertSame(1, $order->history()->where('status', 'payment_confirmed')->count());
+    }
+
+    public function test_enquiry_catalog_uses_product_whatsapp_and_requires_a_price_for_checkout(): void
+    {
+        foreach (array_keys(config('starter-catalog')) as $category) {
+            $this->assertTrue(Product::live()->whereHas('category', fn ($query) => $query->where('slug', $category))->exists(), $category);
+        }
+
+        $product = Product::where('slug', 'dell-small-pin-laptop-charger')->sole();
+        $product->update(['stock' => 2]);
+        $url = route('products.show', $product);
+        $message = 'Hi, I am interested in '.$product->name.' ('.$product->sku.'). Could you confirm availability and the price in ZAR?';
+        $whatsapp = 'https://wa.me/27659562513?text='.rawurlencode($message);
+
+        $this->get('/shop?category=chargers&q=small-pin')->assertOk()->assertSee($product->name)->assertSee($whatsapp);
+        $this->get('/shop?stock=1&q=Dell')->assertOk()->assertDontSee($product->name);
+        $this->get('/shop?max=1000&q=Dell')->assertOk()->assertDontSee($product->name);
+        $this->get($url)->assertOk()
+            ->assertSee('Price on request')
+            ->assertSee('ZAR')
+            ->assertSee($whatsapp)
+            ->assertDontSee('Add to cart')
+            ->assertDontSee('"offers":', false);
+        $this->from($url)->post(route('cart.add', $product), ['quantity' => 1])->assertSessionHasErrors('cart');
+
+        $this->actingAs($this->owner())->patch(route('owner.products.update', $product->id), [
+            ...$product->only('name', 'slug', 'sku', 'summary', 'description', 'category_id', 'low_stock'),
+            'price' => '349.95', 'active' => 1,
+        ])->assertRedirect()->assertSessionHasNoErrors();
+
+        $this->seed(\Database\Seeders\StarterCatalogSeeder::class);
+        $this->assertSame(34995, $product->fresh()->price);
+        $this->assertSame(2, $product->fresh()->stock);
+        $this->get($url)->assertOk()->assertSee('R349.95')->assertSee('Add to cart')->assertSee($whatsapp);
+        $this->post(route('cart.add', $product), ['quantity' => 1])->assertRedirect()->assertSessionHasNoErrors();
+        $this->get('/cart')->assertOk()->assertSee($product->name)->assertSee('R349.95');
     }
 
     public function test_storefront_shows_accessories_repairs_and_map_using_the_configured_address(): void

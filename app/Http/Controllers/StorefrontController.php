@@ -30,7 +30,7 @@ class StorefrontController
         $banners = Banner::where('active', true)->orderBy('position')->orderBy('id')->get();
         $categories = Category::whereNull('parent_id')->orderBy('id')->limit(6)->get();
         $featured = $this->products()->where('featured', true)->latest('id')->limit(4)->get();
-        $new = $this->products()->latest('id')->limit(8)->get()->whereNotIn('id', $featured->modelKeys())->take(4);
+        $new = $this->products()->orderByRaw('CASE WHEN price IS NULL THEN 1 ELSE 0 END')->latest('id')->limit(8)->get()->whereNotIn('id', $featured->modelKeys())->take(4);
         $deals = $this->products()->whereNotNull('sale_price')->latest('id')->limit(4)->get();
         $bestsellers = $this->products()->addSelect(['units' => OrderItem::selectRaw('SUM(order_items.quantity)')
             ->join('orders', 'orders.id', '=', 'order_items.order_id')->join('payments', 'payments.order_id', '=', 'orders.id')
@@ -51,7 +51,7 @@ class StorefrontController
             'rating' => 'nullable|integer|min:1|max:5', 'stock' => 'nullable|boolean', 'deals' => 'nullable|boolean', 'sort' => ['nullable', Rule::in(['latest', 'price-asc', 'price-desc', 'name'])],
             'view' => ['nullable', Rule::in(['grid', 'list'])]]);
         $query = $this->products();
-        $this->search($query, $filters['q'] ?? null);
+        $this->search($query, $filters['q'] ?? null, rank: ! isset($filters['sort']));
         $query->when($filters['deals'] ?? false, fn (Builder $products) => $products->whereNotNull('sale_price'));
         $query->when($filters['category'] ?? null, fn (Builder $q, string $slug) => $q->whereHas('category',
             fn (Builder $category) => $category->where('slug', $slug)->orWhereIn('parent_id', Category::where('slug', $slug)->select('id'))));
@@ -69,10 +69,10 @@ class StorefrontController
             $query->whereRaw('(SELECT AVG(reviews.rating) FROM reviews WHERE reviews.product_id = products.id AND reviews.approved = ?) >= ?', [true, $filters['rating']]);
         }
         match ($filters['sort'] ?? 'latest') {
-            'price-asc' => $query->orderByRaw('COALESCE(sale_price, price) ASC'),
-            'price-desc' => $query->orderByRaw('COALESCE(sale_price, price) DESC'),
+            'price-asc' => $query->orderByRaw('CASE WHEN price IS NULL THEN 1 ELSE 0 END, COALESCE(sale_price, price) ASC'),
+            'price-desc' => $query->orderByRaw('CASE WHEN price IS NULL THEN 1 ELSE 0 END, COALESCE(sale_price, price) DESC'),
             'name' => $query->orderBy('name'),
-            default => $query->latest('id'),
+            default => $query->orderByRaw('CASE WHEN price IS NULL THEN 1 ELSE 0 END')->latest('id'),
         };
 
         $products = $query->orderBy('id')->paginate(12)->withQueryString();
@@ -82,7 +82,7 @@ class StorefrontController
         return view('shop.index', compact('products', 'categories', 'brands', 'filters'));
     }
 
-    private function search(Builder $query, ?string $term): void
+    private function search(Builder $query, ?string $term, bool $rank): void
     {
         if ($term !== null && trim($term) !== '') {
             $term = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], trim($term));
@@ -90,6 +90,10 @@ class StorefrontController
                 ->whereRaw("name LIKE ? ESCAPE '!'", ['%'.$term.'%'])
                 ->orWhereRaw("sku LIKE ? ESCAPE '!'", [$term.'%'])
                 ->orWhereRaw("summary LIKE ? ESCAPE '!'", ['%'.$term.'%']));
+            if ($rank) {
+                $query->orderByRaw("CASE WHEN name LIKE ? ESCAPE '!' OR sku LIKE ? ESCAPE '!' THEN 0 WHEN name LIKE ? ESCAPE '!' THEN 1 ELSE 2 END",
+                    [$term.'%', $term.'%', '%'.$term.'%']);
+            }
         }
     }
 
@@ -97,7 +101,7 @@ class StorefrontController
     {
         $data = $request->validate(['q' => 'required|string|min:2|max:100']);
         $query = Product::live();
-        $this->search($query, $data['q']);
+        $this->search($query, $data['q'], rank: true);
 
         return response()->json($query->orderBy('name')->limit(6)->get(['name', 'slug'])
             ->map(fn (Product $p) => ['name' => $p->name, 'url' => route('products.show', $p)]));
@@ -117,7 +121,7 @@ class StorefrontController
             : in_array($product->id, $request->session()->get('guest_wishlist', []), true);
         $structured = ['@context' => 'https://schema.org', '@type' => 'Product', 'name' => $product->name, 'sku' => $product->sku,
             'description' => $product->summary];
-        if ($product->variants->isEmpty()) {
+        if ($product->price !== null && $product->variants->isEmpty()) {
             $structured['offers'] = ['@type' => 'Offer', 'url' => route('products.show', $product),
                 'price' => Money::decimal($product->current_price), 'priceCurrency' => app(StoreSettings::class)->get('currency'),
                 'availability' => 'https://schema.org/'.($product->available ? 'InStock' : 'OutOfStock')];

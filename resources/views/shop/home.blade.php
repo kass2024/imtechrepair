@@ -28,9 +28,9 @@
         </section>
 
         <div class="showcase-links">
-            <a class="showcase-link showcase-deals" href="{{ route('shop', $deals->isNotEmpty() ? ['deals'=>1] : ['stock'=>1]) }}">
+            <a class="showcase-link showcase-deals" href="{{ route('shop', $deals->isNotEmpty() ? ['deals'=>1] : []) }}">
                 <span class="showcase-symbol"><x-icon :name="$deals->isNotEmpty() ? 'tag' : 'shopping-bag'" /></span>
-                <span><strong>{{ $deals->isNotEmpty() ? 'Tech deals' : 'Shop what’s in stock' }}</strong><span>{{ $deals->isNotEmpty() ? 'Shop products on sale' : 'Browse available products' }}</span></span>
+                <span><strong>{{ $deals->isNotEmpty() ? 'Tech deals' : 'Shop the catalog' }}</strong><span>{{ $deals->isNotEmpty() ? 'Shop products on sale' : 'Browse products and ask for a quote' }}</span></span>
                 <x-icon name="chevron-right" />
             </a>
             <a class="showcase-link showcase-support" href="{{ route('services') }}">
@@ -64,7 +64,7 @@
     <x-accessory-showcase />
     <x-repair-showcase :services="$repairs" />
 
-    @foreach(['Featured products'=>$featured,'Current deals'=>$deals,'New arrivals'=>$new,'Best sellers'=>$bestsellers] as $name=>$products)
+    @foreach(['Featured products'=>$featured,'Current deals'=>$deals,'Explore the catalog'=>$new,'Best sellers'=>$bestsellers] as $name=>$products)
         @if($products->isNotEmpty())
         <section class="section retail-products">
             <header class="section-heading"><h2>{{ $name }}</h2><a class="btn btn-outline btn-small" href="{{ route('shop', $name === 'Current deals' ? ['deals'=>1] : []) }}">{{ $name === 'Current deals' ? 'Shop all deals' : 'Browse catalog' }}</a></header>

@@ -6,6 +6,13 @@
 .product-body { display:flex; flex-direction:column; gap:7px; padding:14px; flex:1; }
 .product-body h3 { min-height:2.3em; font-size:1rem; letter-spacing:-.023em; }
 .product-bottom { display:flex; justify-content:space-between; align-items:end; gap:8px; margin-top:auto; }
+.enquiry-price { font-weight:750; color:var(--color-primary); }
+.enquiry-price small { color:var(--color-text-secondary); font-size:.8em; font-weight:650; }
+.product-main .enquiry-price { font-size:1.35rem; }
+.product-photo-caption { color:var(--color-text-secondary); font-size:.8rem; margin-top:6px; }
+.product-whatsapp { background:#edf8f0; border-color:#b7d8bd; color:#174c32; }
+.product-whatsapp:hover { background:#def2e4; border-color:#699b78; }
+.product-body .product-whatsapp { width:100%; margin-top:4px; min-height:36px; }
 .price { font-size:1.1rem; font-weight:810; color:var(--color-primary); letter-spacing:-.04em; white-space:nowrap; }
 .old-price { color:var(--color-text-secondary); display:block; font-size:.8rem; }
 .sale-mark { position:absolute; top:10px; left:10px; color:#7c2d12; background:#ffedd5; font-size:.72rem; font-weight:760; padding:4px 8px; border-radius:6px; z-index:1; }

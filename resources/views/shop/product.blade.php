@@ -1,4 +1,5 @@
 @extends('layouts.store', ['whatsappMessage' => 'Hi, I have a question about '.$product->name.' ('.$product->sku.').'])
+@inject('store', 'App\Support\StoreSettings')
 @section('title', $product->seo_title ?: $product->name)
 @section('description', $product->seo_description ?: $product->summary)
 @section('ogtype','product')
@@ -13,6 +14,9 @@
     <section class="product-main">
         <div>
             <div class="product-cover">@if($product->picture)<img data-gallery-main src="{{ asset($product->picture) }}" alt="{{ $product->images->first()->alt ?? $product->name }}">@else<x-icon name="package" />@endif</div>
+            @if(str_starts_with($product->images->first()?->alt ?? '', 'Illustrative photo for '))
+                <p class="product-photo-caption">Illustrative photo</p>
+            @endif
             @if($product->images->count() > 1)<div class="gallery">@foreach($product->images as $image)
                 <button type="button" data-thumb="{{ asset($image->path) }}" data-alt="{{ $image->alt ?? $product->name }}" aria-label="View product image {{ $loop->iteration }}">
                     <img src="{{ asset($image->path) }}" alt="" loading="lazy">
@@ -23,8 +27,13 @@
             <span class="eyebrow">{{ $product->brand?->name ?? $product->category->name }}</span>
             <h1>{{ $product->name }}</h1><p class="muted">SKU {{ $product->sku }} @if($product->rating) · {{ number_format($product->rating,1) }} / 5 @endif</p>
             <p>{{ $product->summary }}</p>
+            @if($product->price === null)
+                <p class="enquiry-price">Price on request <small>{{ $store->get('currency') }}</small></p>
+                <p>Ask about availability, exact specifications and a quote in South African rand.</p>
+            @else
             <div>@if($product->sale_price !== null)<del class="old-price">{{ \App\Support\Money::display($product->price) }}</del>@endif
             <span class="price text-2xl">{{ \App\Support\Money::display($product->current_price) }}</span>@if($product->variants->isNotEmpty()) <small>Base price</small>@endif</div>
+            @endif
             @if($product->available)
                 <span class="tag tag-green"><span class="pip"></span> In stock</span>
                 <form class="stack" method="post" action="{{ route('cart.add',$product) }}">
@@ -34,7 +43,8 @@
                     @endforeach</select></label>@endif
                     <div class="actions items-end"><div class="w-24"><x-field label="Quantity" name="quantity" type="number" min="1" max="50" required :value="1" /></div><button class="btn btn-primary"><x-icon name="shopping-cart" /> Add to cart</button><button class="btn btn-outline" name="intent" value="checkout">Buy now</button></div>
                 </form>
-            @else <x-status value="out_of_stock" /> @endif
+            @elseif($product->price !== null) <x-status value="out_of_stock" /> @endif
+            <div><x-product-whatsapp :product="$product" /></div>
             <form method="post" action="{{ route('wishlist.toggle',$product) }}">@csrf<button class="btn btn-outline"><x-icon name="heart" /> {{ $saved ? 'Remove from wishlist' : 'Save to wishlist' }}</button></form>
         </div>
     </section>

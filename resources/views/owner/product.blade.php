@@ -43,9 +43,10 @@
             </section>
             <section class="panel stack" aria-labelledby="product-pricing-heading">
                 <h2 id="product-pricing-heading">Pricing and inventory</h2>
+                <p class="muted">Leave the regular price blank to take enquiries. Add a selling price in rand and confirm stock to enable checkout.</p>
                 <div class="two">
-                    <x-field label="Regular price" name="price" type="number" min="0" step=".01" required :value="$product->price !== null ? $money::decimal($product->price) : ''" />
-                    <x-field label="Sale price (optional)" name="sale_price" type="number" min="0" step=".01" :value="$product->sale_price !== null ? $money::decimal($product->sale_price) : ''" />
+                    <x-field label="Regular price (ZAR)" name="price" type="number" min="0" step=".01" :value="$product->price !== null ? $money::decimal($product->price) : ''" />
+                    <x-field label="Sale price (ZAR, optional)" name="sale_price" type="number" min="0" step=".01" :value="$product->sale_price !== null ? $money::decimal($product->sale_price) : ''" />
                     @can('payments')<x-field label="Cost price (private)" name="cost_price" type="number" min="0" step=".01" :value="$product->cost_price !== null ? $money::decimal($product->cost_price) : ''" />@endcan
                     @can('inventory')@if($product->variants->isEmpty())<x-field label="Available stock" name="stock" type="number" min="0" :value="$product->stock ?? 0" />@endif @endcan
                     <x-field label="Low-stock alert threshold" name="low_stock" type="number" min="0" required :value="$product->low_stock" />

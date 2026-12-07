@@ -9,8 +9,8 @@
             <x-field label="Keyword" name="q" :value="$filters['q'] ?? ''" maxlength="100" />
             <label class="field">Category<select name="category"><option value="">All categories</option>@foreach($categories as $category)<option value="{{ $category->slug }}" @selected(($filters['category'] ?? '') === $category->slug)>{{ $category->name }}</option>@endforeach</select></label>
             <label class="field">Brand<select name="brand"><option value="">All brands</option>@foreach($brands as $brand)<option value="{{ $brand->slug }}" @selected(($filters['brand'] ?? '') === $brand->slug)>{{ $brand->name }}</option>@endforeach</select></label>
-            <x-field label="Minimum price" name="min" type="number" min="0" step=".01" :value="$filters['min'] ?? null" />
-            <x-field label="Maximum price" name="max" type="number" min="0" step=".01" :value="$filters['max'] ?? null" />
+            <x-field label="Minimum price (ZAR)" name="min" type="number" min="0" step=".01" :value="$filters['min'] ?? null" />
+            <x-field label="Maximum price (ZAR)" name="max" type="number" min="0" step=".01" :value="$filters['max'] ?? null" />
             <label class="field">Rating<select name="rating"><option value="">Any rating</option>@foreach([5,4,3,2,1] as $rating)<option value="{{ $rating }}" @selected(($filters['rating'] ?? '') == $rating)>{{ $rating }} stars and up</option>@endforeach</select></label>
             <x-check label="On sale only" name="deals" :checked="(bool) ($filters['deals'] ?? false)" />
             <x-check label="In stock only" name="stock" :checked="(bool) ($filters['stock'] ?? false)" />

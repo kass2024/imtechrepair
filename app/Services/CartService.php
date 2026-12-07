@@ -108,7 +108,7 @@ class CartService
             $product = $products->get((int) $id);
             $options = $variants->get((int) $id, collect());
             $variant = $options->firstWhere('id', (int) $variantId);
-            $valid = $product?->active && ($options->isEmpty() ? ! $variantId : $variant?->active);
+            $valid = $product?->active && $product->price !== null && ($options->isEmpty() ? ! $variantId : $variant?->active);
             $available = $valid && $quantity >= 1 && $quantity <= 50 && ($variant?->stock ?? $product->stock) >= $quantity;
 
             if ($strict && ! $available) {

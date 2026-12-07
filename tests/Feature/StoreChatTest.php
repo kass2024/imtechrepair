@@ -52,6 +52,29 @@ class StoreChatTest extends TestCase
         });
     }
 
+    public function test_chat_returns_an_enquiry_listing_without_claiming_a_price_or_stock(): void
+    {
+        $product = Product::where('slug', 'vga-monitor-cable')->sole();
+        Http::fake(['https://generativelanguage.googleapis.com/*' => Http::response([
+            'candidates' => [['content' => ['parts' => [
+                ['text' => json_encode(['reply' => 'Ask the store for a quote.', 'product_ids' => [$product->id]])],
+            ]]]],
+        ])]);
+
+        $this->postJson(route('store.chat'), ['message' => 'Do you have a VGA cable?'])
+            ->assertOk()
+            ->assertJsonPath('products.0.url', route('products.show', $product))
+            ->assertJsonPath('products.0.price', 'Price on request (ZAR)');
+
+        Http::assertSent(function (Request $request) use ($product) {
+            $system = $request->data()['systemInstruction']['parts'][0]['text'];
+            $facts = json_decode(str($system)->after("Public catalog data:\n")->toString(), true);
+            $item = collect($facts['products'])->firstWhere('id', $product->id);
+
+            return is_array($item) && array_key_exists('available', $item) && $item['available'] === null;
+        });
+    }
+
     public function test_chat_rejects_private_details_and_handles_an_unavailable_provider(): void
     {
         $this->postJson(route('store.chat'), ['message' => 'My email is example@example.test'])

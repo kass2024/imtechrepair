@@ -56,3 +56,9 @@ The storefront and owner workspace use the logo and gold and charcoal colours fr
 OpenAI ImageGen cleaned the supplied printed logo into transparent artwork and generated two sets of photos. The first set showed studio packshots of gaming chargers, USB-C chargers, laptop charger connectors, display cables, external drives and casings. The second showed technicians and devices illustrating liquid damage, power reset assessment, BIOS upgrades and BIOS password service. The photos illustrate categories and services. Stock and prices come from published listings.
 
 The StoreDetailsSeeder adds accessory categories and four workshop repair services to an existing installation while preserving existing records. Workshop bookings are reviewed from the owner booking workspace.
+
+## Enquiry catalog and WhatsApp
+
+The 122 starter listings represent common types of computers, accessories, storage, networking, cables, printers and components. The listings appear as enquiries until an owner enters a selling price and confirms stock. Prices at checkout and quotes are in South African rand. Product links open a draft WhatsApp message with the product name and SKU.
+
+The built-in OpenAI ImageGen tool created the illustrated photos in `public/images/catalog`. The prompt requested a warm ivory studio contact sheet of a desktop tower, printer, graphics card, keyboard and mouse, webcam, laptop backpack, network switch, USB-C dock, UPS, memory and SSD, flash drive and memory card, and Ethernet cable, with no branding or text.
