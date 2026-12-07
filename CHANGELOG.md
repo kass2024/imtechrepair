@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.1
+
+- Added recognizable platform logos to the footer’s social profiles.
+
 ## 0.8.0
 
 - Added editable social profiles with placeholders in the branded footer.

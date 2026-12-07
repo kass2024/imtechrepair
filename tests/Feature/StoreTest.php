@@ -269,12 +269,17 @@ class StoreTest extends TestCase
 
     public function test_footer_shows_empty_social_profiles_until_the_owner_adds_a_url(): void
     {
-        $this->get('/')->assertOk()
+        $footer = $this->get('/')->assertOk()
             ->assertSee('Follow IMTECHREPAIR')
             ->assertSee('Profile links coming soon.')
             ->assertSee('Instagram')
             ->assertSee('TikTok')
             ->assertDontSee('href=""', false);
+        foreach (config('storefront.social_profiles') as [$label, $icon]) {
+            $path = 'images/social/'.$icon.'.svg';
+            $this->assertFileExists(public_path($path), $label);
+            $footer->assertSee($path);
+        }
 
         $owner = $this->owner();
         $this->actingAs($owner)->get(route('owner.settings'))->assertOk()->assertSee('Facebook profile URL');

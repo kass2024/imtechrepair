@@ -12,12 +12,12 @@
             <li>
                 @if($url)
                     <a class="footer-social-item" href="{{ $url }}" target="_blank" rel="noopener noreferrer">
-                        <x-icon :name="$icon" />
+                        <span class="footer-social-symbol"><img src="{{ asset('images/social/'.$icon.'.svg') }}" width="16" height="16" alt=""></span>
                         <span>{{ $label }}</span>
                     </a>
                 @else
                     <span class="footer-social-item footer-social-pending">
-                        <x-icon :name="$icon" />
+                        <span class="footer-social-symbol"><img src="{{ asset('images/social/'.$icon.'.svg') }}" width="16" height="16" alt=""></span>
                         <span>{{ $label }}<span class="sr-only">, link coming soon</span></span>
                     </span>
                 @endif

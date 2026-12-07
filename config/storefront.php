@@ -2,16 +2,16 @@
 
 return [
     'social_profiles' => [
-        'social_facebook' => ['Facebook', 'facebook'],
+        'social_facebook' => ['Facebook', 'facebook-f'],
         'social_instagram' => ['Instagram', 'instagram'],
-        'social_tiktok' => ['TikTok', 'music-2'],
+        'social_tiktok' => ['TikTok', 'tiktok'],
         'social_youtube' => ['YouTube', 'youtube'],
         'social_linkedin' => ['LinkedIn', 'linkedin'],
-        'social_x' => ['X', 'x'],
-        'social_threads' => ['Threads', 'at-sign'],
-        'social_pinterest' => ['Pinterest', 'pin'],
-        'social_snapchat' => ['Snapchat', 'camera'],
-        'social_whatsapp' => ['WhatsApp', 'message-circle'],
+        'social_x' => ['X', 'x-twitter'],
+        'social_threads' => ['Threads', 'threads'],
+        'social_pinterest' => ['Pinterest', 'pinterest-p'],
+        'social_snapchat' => ['Snapchat', 'snapchat'],
+        'social_whatsapp' => ['WhatsApp', 'whatsapp'],
     ],
     'category_photos' => [
         'laptops' => 'categories/laptops',
