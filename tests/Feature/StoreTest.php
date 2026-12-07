@@ -1,0 +1,276 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Jobs\SendStoreEmail;
+use App\Models\Booking;
+use App\Models\Cart;
+use App\Models\Category;
+use App\Models\Coupon;
+use App\Models\InventoryMovement;
+use App\Models\Order;
+use App\Models\Product;
+use App\Models\Role;
+use App\Models\ServiceOffering;
+use App\Models\ShippingRate;
+use App\Models\User;
+use App\Services\Orders;
+use App\Services\PayfastGateway;
+use App\Support\StoreSettings;
+use Illuminate\Auth\Notifications\ResetPassword;
+use Illuminate\Auth\Notifications\VerifyEmail;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+use PragmaRX\Google2FA\Google2FA;
+use Tests\TestCase;
+
+class StoreTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private Product $product;
+
+    private ShippingRate $pickup;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seed();
+        Queue::fake();
+        $this->withoutVite();
+        $this->product = Product::create([
+            'category_id' => Category::where('slug', 'laptops')->value('id'), 'name' => 'Graphite Test Laptop',
+            'slug' => 'graphite-laptop', 'sku' => 'TEST-PC', 'summary' => 'A test laptop', 'description' => 'Sample test product',
+            'price' => 120000, 'sale_price' => 100000, 'stock' => 3, 'active' => true, 'featured' => true, 'weight_grams' => 1200,
+        ]);
+        $this->pickup = ShippingRate::create(['name' => 'Collection', 'type' => 'pickup', 'active' => true]);
+        app(StoreSettings::class)->save(['cod' => '1', 'owner_email' => 'owner@example.test']);
+    }
+
+    private function owner(): User
+    {
+        $owner = User::factory()->create();
+        $owner->roles()->attach(Role::where('name', 'Super Administrator')->firstOrFail());
+
+        return $owner;
+    }
+
+    private function checkoutData(array $changes = []): array
+    {
+        return array_replace([
+            'checkout_token' => Str::uuid()->toString(), 'name' => 'Online Customer', 'email' => 'customer@example.test',
+            'phone' => '+27123456789', 'shipping_rate_id' => $this->pickup->id, 'payment' => 'cod',
+        ], $changes);
+    }
+
+    public function test_home_search_suggestions_product_and_sitemap_hide_unpublished_inventory(): void
+    {
+        $this->get('/')->assertOk()->assertSee('Better tech.')->assertSee($this->product->name);
+        $this->get('/shop?q=Graphite&stock=1')->assertOk()->assertSee($this->product->name);
+        $this->getJson('/shop/suggestions?q=Gra')->assertOk()->assertJsonFragment(['name' => $this->product->name]);
+        $this->get('/shop/'.$this->product->slug)->assertOk()->assertSee('In stock')->assertSee('schema.org');
+        $this->get('/sitemap.xml')->assertOk()->assertSee($this->product->slug);
+        $this->product->update(['active' => false]);
+        $this->get('/shop/'.$this->product->slug)->assertNotFound();
+        $this->getJson('/shop/suggestions?q=Gra')->assertExactJson([]);
+    }
+
+    public function test_registration_login_password_reset_and_owner_permission_boundaries(): void
+    {
+        Notification::fake();
+        $password = 'Long Passphrase for testing 123';
+        $this->post('/register', ['name' => 'Shop Customer', 'email' => 'register@example.test',
+            'password' => $password, 'password_confirmation' => $password, 'consent' => 1])->assertRedirect('/account');
+        $account = User::where('email', 'register@example.test')->firstOrFail();
+        Notification::assertSentTo($account, VerifyEmail::class);
+        $this->get('/account')->assertOk();
+        $account->markEmailAsVerified();
+        $this->actingAs($account)->get('/owner')->assertForbidden();
+        $this->post('/logout')->assertRedirect();
+        $this->post('/login', ['email' => $account->email, 'password' => $password])->assertRedirect('/account');
+        $this->post('/logout')->assertRedirect();
+        $this->post('/forgot-password', ['email' => $account->email])->assertRedirect();
+        Notification::assertSentTo($account, ResetPassword::class);
+        $inventory = User::factory()->create();
+        $inventory->roles()->attach(Role::where('name', 'Inventory Manager')->firstOrFail());
+        $this->actingAs($inventory)->get('/owner/inventory')->assertOk();
+        $this->get('/owner/orders')->assertForbidden();
+    }
+
+    public function test_guest_checkout_calculates_money_and_replay_creates_one_order(): void
+    {
+        $rate = ShippingRate::create(['name' => 'Gauteng courier', 'type' => 'delivery', 'provinces' => ['Gauteng'],
+            'price' => 8000, 'per_kilogram' => 750, 'active' => true]);
+        Coupon::create(['code' => 'TEST10', 'type' => 'percent', 'amount' => 1000, 'minimum' => 150000, 'max_uses' => 1]);
+        app(StoreSettings::class)->save(['tax_bps' => '1500']);
+        $this->post(route('cart.add', $this->product), ['quantity' => 2, 'price' => 1])->assertRedirect();
+        $this->get('/cart')->assertOk()->assertSee('R2,000.00');
+        $this->get('/checkout')->assertOk();
+        $token = session('checkout_token');
+        $data = $this->checkoutData(['checkout_token' => $token, 'coupon' => 'TEST10', 'shipping_rate_id' => $rate->id,
+            'province' => 'Gauteng', 'address' => 'Example Road', 'town' => 'Pretoria', 'postcode' => '0001', 'total' => 1]);
+        $this->post('/checkout/review', $data)->assertOk()->assertSee('R2,187.88');
+        $this->post('/checkout', ['checkout_token' => $token])->assertRedirect();
+        $order = Order::sole();
+        $this->assertSame(218788, $order->total);
+        $this->assertSame(20000, $order->discount);
+        $this->assertSame(10250, $order->shipping);
+        $this->assertSame(28538, $order->tax);
+        $this->assertSame(1, $this->product->fresh()->stock);
+        $this->post('/checkout', ['checkout_token' => $token])->assertRedirect(route('orders.show', $order->public_token));
+        $this->assertDatabaseCount('orders', 1);
+        $this->get(route('orders.show', $order->public_token))->assertOk()->assertHeader('X-Robots-Tag', 'noindex, nofollow');
+        $this->get(route('orders.invoice', $order->public_token).'?download=1')->assertOk()->assertDownload($order->reference.'.html');
+        $this->get('/orders/'.$order->reference)->assertNotFound();
+        Queue::assertPushed(SendStoreEmail::class);
+    }
+
+    public function test_checkout_rejects_changed_price_and_insufficient_stock(): void
+    {
+        $this->post(route('cart.add', $this->product), ['quantity' => 3])->assertRedirect();
+        $this->get('/checkout');
+        $token = session('checkout_token');
+        $this->post('/checkout/review', $this->checkoutData(['checkout_token' => $token]))->assertOk();
+        $this->product->update(['sale_price' => 90000]);
+        $this->post('/checkout', ['checkout_token' => $token])->assertRedirect(route('checkout'))->assertSessionHasErrors('cart');
+        $service = app(Orders::class);
+        $service->place($this->checkoutData(), [$this->product->id.':0' => 3], null);
+        try {
+            $service->place($this->checkoutData(), [$this->product->id.':0' => 1], null);
+            $this->fail('Checkout exceeded available stock.');
+        } catch (ValidationException) {
+            $this->assertDatabaseCount('orders', 1);
+            $this->assertSame(0, $this->product->fresh()->stock);
+        }
+    }
+
+    public function test_guest_cart_merges_into_account_cart(): void
+    {
+        $this->post(route('cart.add', $this->product), ['quantity' => 1])->assertRedirect();
+        $user = User::factory()->create();
+        Cart::create(['user_id' => $user->id, 'items' => [$this->product->id.':0' => 1]]);
+        $this->post('/login', ['email' => $user->email, 'password' => 'Test-only passphrase 123'])->assertRedirect();
+        $this->get('/cart')->assertOk()->assertSee('R2,000.00');
+        $this->assertSame([$this->product->id.':0' => 2], Cart::sole()->items);
+    }
+
+    public function test_expired_reservation_releases_stock_once_and_payment_can_be_recorded_offline(): void
+    {
+        app(StoreSettings::class)->save(['bank' => '1', 'bank_instructions' => 'Use the order reference.']);
+        $orders = app(Orders::class);
+        $order = $orders->place($this->checkoutData(['payment' => 'bank']), [$this->product->id.':0' => 1], null);
+        $order->update(['reservation_expires_at' => now()->subSecond()]);
+        $this->artisan('store:expire-reservations')->assertSuccessful();
+        $this->artisan('store:expire-reservations')->assertSuccessful();
+        $this->assertSame('cancelled', $order->fresh()->status);
+        $this->assertSame(3, $this->product->fresh()->stock);
+        $this->assertSame(1, InventoryMovement::where('reason', 'reservation_released')->count());
+        $this->actingAs($this->owner())->post(route('owner.orders.payment', $order), ['reference' => 'CASH-100'])->assertRedirect();
+        $this->assertSame('successful', $order->payment()->value('status'));
+        $this->assertSame('cancelled', $order->fresh()->status);
+        $this->get('/owner')->assertOk();
+        $this->get(route('owner.orders.edit', $order))->assertOk();
+    }
+
+    public function test_signed_payfast_notifications_require_server_verification_and_are_idempotent(): void
+    {
+        config(['store.payments.payfast.enabled' => true, 'store.payments.payfast.merchant_id' => '10001234',
+            'store.payments.payfast.merchant_key' => 'mock-key', 'store.payments.payfast.passphrase' => 'mock-passphrase']);
+        $this->partialMock(PayfastGateway::class, fn ($mock) => $mock->shouldReceive('trustedSource')->andReturn(true));
+        $order = app(Orders::class)->place($this->checkoutData(['payment' => 'payfast']), [$this->product->id.':0' => 1], null);
+        $this->get(route('orders.pay', $order->public_token))->assertOk()->assertSee('sandbox.payfast.co.za');
+        $this->get(route('orders.show', $order->public_token).'?payment_status=COMPLETE')->assertOk();
+        $fields = ['m_payment_id' => $order->reference, 'pf_payment_id' => '54321', 'payment_status' => 'COMPLETE',
+            'amount_gross' => '1000.00', 'merchant_id' => '10001234'];
+        $body = http_build_query($fields);
+        $send = fn ($signature) => $this->call('POST', '/payments/payfast/notify', [], [], [], ['CONTENT_TYPE' => 'application/x-www-form-urlencoded'], $body.'&signature='.$signature);
+        $send('invalid')->assertForbidden();
+        $signature = md5($body.'&passphrase=mock-passphrase');
+        Http::fake(['sandbox.payfast.co.za/*' => Http::sequence()->push('INVALID')->push('VALID')->push('VALID')]);
+        $send($signature)->assertStatus(503);
+        $this->assertSame('pending', $order->payment()->value('status'));
+
+        $send($signature)->assertOk();
+        $send($signature)->assertOk();
+        $this->assertSame('successful', $order->payment()->value('status'));
+        $this->assertSame('payment_confirmed', $order->fresh()->status);
+        $this->assertDatabaseCount('payment_webhook_events', 1);
+        $this->assertSame(1, $order->history()->where('status', 'payment_confirmed')->count());
+    }
+
+    public function test_booking_snapshots_callout_controls_photo_and_sends_owner_alert(): void
+    {
+        Storage::fake('local');
+        $service = ServiceOffering::where('slug', 'on-site-technician-visit')->firstOrFail();
+        $data = ['service_offering_id' => $service->id, 'name' => 'Customer', 'email' => 'request@example.test', 'phone' => '+27123456789',
+            'mode' => 'onsite', 'issue' => 'Device will not start at all.', 'consent' => 1];
+        $this->post('/book-support', $data)->assertSessionHasErrors(['address', 'preferred_at']);
+        $data += ['address' => 'Test office, Cape Town', 'preferred_at' => now(config('store.timezone'))->addDay()->format('Y-m-d\TH:i'),
+            'callout_fee' => 1, 'photo' => UploadedFile::fake()->image('example.png')];
+        $this->post('/book-support', $data)->assertRedirect();
+        $booking = Booking::sole();
+        $this->assertSame(45000, $booking->callout_fee);
+        Storage::disk('local')->assertExists($booking->attachment);
+        $this->get(route('bookings.show', $booking->public_token))->assertOk()->assertSee('R450.00');
+        $this->get(route('owner.bookings.photo', $booking))->assertRedirect(route('login'));
+        $this->actingAs($this->owner())->get(route('owner.bookings.edit', $booking))->assertOk();
+        $this->get(route('owner.bookings.photo', $booking))->assertOk()->assertDownload($booking->reference.'.webp');
+        $this->patch(route('owner.bookings.update', $booking), ['status' => 'confirmed', 'confirmed_at' => $data['preferred_at']])->assertRedirect();
+        $this->assertSame('confirmed', $booking->fresh()->status);
+        Queue::assertPushed(SendStoreEmail::class, fn ($job) => $job->recipient === 'owner@example.test');
+    }
+
+    public function test_product_image_validation_stock_adjustment_returns_and_refund_limits(): void
+    {
+        Storage::fake('public');
+        $this->actingAs($this->owner());
+        $category = $this->product->category_id;
+        $input = ['name' => 'Created Product', 'category_id' => $category, 'summary' => 'A description', 'description' => 'Long description',
+            'sku' => 'NEW-PROD', 'price' => '10.00', 'low_stock' => 1, 'stock' => 2, 'active' => 1];
+        $this->post(route('owner.products.store'), $input + ['photos' => [UploadedFile::fake()->create('bad.php', 2, 'text/plain')]])->assertSessionHasErrors('photos.0');
+        $this->post(route('owner.products.store'), $input + ['photos' => [UploadedFile::fake()->image('good.jpg')]])->assertRedirect();
+        $product = Product::where('sku', 'NEW-PROD')->firstOrFail();
+        Storage::disk('public')->assertExists(substr($product->images()->firstOrFail()->path, 8));
+        $this->get(route('owner.products.edit', $product->id))->assertOk();
+        $this->post(route('owner.inventory.adjust', $product->id), ['quantity' => -3, 'reason' => 'stock_out'])->assertSessionHasErrors('quantity');
+        $this->post(route('owner.inventory.adjust', $product->id), ['quantity' => 3, 'reason' => 'stock_in'])->assertRedirect();
+        $this->assertSame(5, $product->fresh()->stock);
+        $order = app(Orders::class)->place($this->checkoutData(), [$product->id.':0' => 1], null);
+        $this->post(route('owner.orders.payment', $order), ['reference' => 'PAID-TEST'])->assertRedirect();
+        foreach (['processing', 'packed', 'ready_for_collection', 'delivered'] as $status) {
+            $this->patch(route('owner.orders.update', $order), compact('status'))->assertRedirect();
+        }
+        $this->post(route('orders.return', $order->public_token), ['reason' => 'The item was unsuitable.'])->assertRedirect();
+        $this->assertDatabaseCount('return_requests', 1);
+        $this->post(route('owner.orders.refund', $order), ['amount' => '10.01', 'reference' => 'REF-TEST', 'reason' => 'Returned'])->assertSessionHasErrors('amount');
+        $this->post(route('owner.orders.refund', $order), ['amount' => '10.00', 'reference' => 'REF-TEST', 'reason' => 'Returned'])->assertRedirect();
+        $this->assertSame('refunded', $order->payment()->value('status'));
+    }
+
+    public function test_owner_mfa_enrollment_and_administrative_resources(): void
+    {
+        config(['store.require_staff_mfa' => true]);
+        $owner = $this->owner();
+        $password = 'Test-only passphrase 123';
+        $this->actingAs($owner)->get(route('owner.dashboard'))->assertRedirect(route('account.security'));
+        $this->post(route('account.security.change', 'enable'), ['password' => 'wrong'])->assertSessionHasErrors('password');
+        $this->post(route('account.security.change', 'enable'), ['password' => $password])->assertRedirect();
+        $this->get(route('account.security'))->assertOk()->assertSee('Authenticator setup QR code');
+        $secret = decrypt($owner->fresh()->two_factor_secret);
+        $code = (new Google2FA)->getCurrentOtp($secret);
+        $this->post(route('account.security.change', 'confirm'), ['password' => $password, 'code' => $code])->assertRedirect();
+        $this->assertNotNull($owner->fresh()->two_factor_confirmed_at);
+        $this->get(route('owner.dashboard'))->assertOk();
+        $this->get(route('owner.settings'))->assertOk();
+        $this->get(route('owner.resource', 'shipping'))->assertOk();
+        $this->post(route('owner.resource.save', 'shipping'), ['name' => 'Owner pickup', 'type' => 'pickup', 'price' => '0.00', 'active' => 1])->assertRedirect();
+        $this->assertDatabaseHas('shipping_rates', ['name' => 'Owner pickup', 'active' => true]);
+        $this->get(route('owner.reports.export'))->assertOk()->assertDownload('imtechrepair-orders.csv');
+    }
+}

@@ -1,0 +1,10 @@
+# Security and customer information
+
+- Use PHP and library security releases supported by the host. Run `composer audit` and `npm audit` when preparing deployments. Keep the document root at Laravel's public directory and keep application keys and credentials in the private environment file.
+- Staff routes require authentication, verified email and enrolled two-factor authentication. Server-side gates control dashboard, inventory, payments, settings and administrative areas. Use individually assigned accounts when adding staff.
+- Laravel CSRF protection covers browser writes. The Payfast ITN route uses provider-specific signature, source, amount and server verification. Authentication and public submission routes apply rate limits. Production responses enforce HTTPS and send CSP, anti-framing and content-type headers.
+- Uploads accept validated JPEG, PNG and WebP only. Images are re-encoded to WebP. Product media can be public. Photos sent with a support request are private and available through the authorized owner route.
+- The private receipt URL permits access to an individual guest order or booking. Treat it as confidential when emailing or transferring it. Private routes block indexing, caching and referrer disclosure.
+- Keep marketing consent separate from transactional messages. Keep approved contact, privacy, commerce and support terms visible. Account deletion requests remain pending for an authorized owner to assess against business retention obligations. Review the actual handling of personal information with the applicable business and legal contacts before publishing the draft policies. [South African Protection of Personal Information Act](https://www.gov.za/documents/protection-personal-information-act)
+
+If a credential is exposed, revoke or rotate it in the provider or cPanel account, review access logs and verify the application after updating secret configuration. Plan any Laravel key rotation carefully since queued notifications and authenticator data use application encryption.

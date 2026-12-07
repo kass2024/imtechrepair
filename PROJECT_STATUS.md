@@ -1,0 +1,37 @@
+# IMTECHREPAIR project status
+
+## Implementation plan and result
+
+1. Establish a Laravel and Blade app, Vite build and migration-based data model — complete.
+2. Deliver the public storefront, cart, checkout, customer accounts, IT booking and contact — complete for the owner-operated launch scope.
+3. Connect stock, order and booking operations to one owner workspace. Add hosted Payfast, refunds and notifications — locally implemented.
+4. Verify the application, compile assets and prepare a Namecheap cPanel release — local verification and packaging recorded below.
+
+The requested directory began empty within a separate project’s Git worktree. IMTECHREPAIR has its own local repository. The business-specific plan governs where the general brief conflicts with it. The default market is South Africa with ZAR and Africa/Johannesburg presentation. The R450 on-site fee is configurable and represents a travel charge. The owner must approve the final service areas, payment timing and cancellation rules.
+
+## Implemented
+
+- Responsive electronics storefront, homepage banners, real catalog sections, search filters and suggestions, product options, images, wishlist, cart and guest checkout.
+- Customer registration, email verification, password reset, optional TOTP, address book and account order and booking history.
+- Owner workspace for bookings, enquiries, catalog, inventory, orders, refunds, content, shipping rates, coupons, customers, review moderation, newsletter, roles and audits.
+- Transactional inventory reservation, expiry and stock movement history, duplicate-order protection, integer amounts and separate payment and fulfilment records.
+- Payfast hosted checkout and ITN verification, offline payments, private support photos, queued email notifications and configurable WhatsApp links.
+- Compiled production frontend, migration and seed sets, tests and cPanel deployment documentation.
+
+
+## Verification completed on 7 December 2026
+
+| Verification | Result |
+| --- | --- |
+| Windows PHP runtime | PHP 8.5.12 exercised locally. The Composer lock resolves for PHP 8.2; the cPanel PHP binary remains to be checked. |
+| SQLite feature suite | 10 passed, 136 assertions. The MariaDB-only race test is skipped on SQLite. |
+| MariaDB feature and integration suite | 11 passed, 149 assertions on MariaDB 10.11.16. Two checkout processes contested the final unit. One order was recorded and stock remained at zero. |
+| Browser workflows | Edge desktop and mobile passed navigation, keyboard suggestions, cart, checkout review and support-mode field checks. |
+| Accessibility scan | axe-core reported zero violations in the seven scanned views under the selected WCAG A/AA rules. |
+| Payfast | Signature rejection, provider verification, browser-return isolation and duplicate notification handling passed with mocked transport. The hosted sandbox transaction and production payments remain unverified. |
+| Frontend and PHP packaging | Vite compiled production assets. Composer validated the lock, audited it with no advisories reported, and installed production-only dependencies for the release package. |
+## Launch dependencies and boundaries
+
+The production catalog, logo and business contact information must come from the owner. Production checkout also needs approved delivery, tax, returns, privacy and booking rules, an approved merchant and reachable Payfast sandbox, working SMTP, an approved staging domain and the selected Namecheap account. No live store was published. Sample products and generated illustrative product photos are for the local preview. Checkout starts disabled in a fresh production database until the owner configures delivery and payment.
+
+The broader brief's alternate online processors, paid booking checkout, supplier and procurement modules, multi-vendor tools, international shipping, automated gateway-side reconciliation/refunds and advanced marketing remain outside the implemented launch workflow. The project uses manual owner actions for provider refunds, exceptional settlement reconciliation, appointment confirmation and data-deletion review. See [Payment integration](PAYMENT_INTEGRATION.md) and the [Namecheap release guide](DEPLOYMENT_NAMECHEAP.md).

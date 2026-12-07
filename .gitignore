@@ -1,0 +1,16 @@
+/.env
+/.env.*
+!/.env.example
+/.composer.phar
+/.composer-cache/
+/.npm-cache/
+/vendor/
+/node_modules/
+/public/hot
+/public/storage
+/database/*.sqlite*
+/storage/framework/testing/
+/dist/
+/.phpunit.result.cache
+/.phpunit.cache/
+*.log
