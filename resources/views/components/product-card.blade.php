@@ -3,7 +3,7 @@
 <article class="product-card">
     <a class="product-cover" href="{{ route('products.show', $product) }}" aria-label="{{ $product->sale_price !== null ? 'Sale · ' : '' }}View {{ $product->name }}">
         @if($product->sale_price !== null)<span class="sale-mark" aria-hidden="true">Sale</span>@endif
-        @if($product->picture)<img loading="lazy" decoding="async" src="{{ asset($product->picture) }}" alt="{{ $product->images->first()->alt ?? $product->name }}">@else<x-icon name="package" />@endif
+        <img loading="lazy" decoding="async" src="{{ asset($product->storefront_picture) }}" alt="{{ $product->images->first()?->alt ?? ($product->picture ? $product->name : 'Category illustration') }}">
     </a>
     <div class="product-body">
         <span class="eyebrow">{{ $product->category->name }}</span>

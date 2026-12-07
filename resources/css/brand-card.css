@@ -63,6 +63,40 @@
 .footer-map { width: 100%; min-height: 252px; border: 1px solid #5d5442; border-radius: 14px; background: #efebdf; }
 .footer-location :focus-visible, .site-footer :focus-visible { outline-color: #f4d46f; }
 .site-footer .footer-grid h3, .site-footer .footer-end { color: #f2ebdd; }
+.footer-socials {
+    display: grid;
+    grid-template-columns: minmax(155px, 220px) 1fr;
+    gap: 14px 20px;
+    align-items: center;
+    background: #30302c;
+    padding: 16px clamp(13px, 2vw, 22px);
+    border: 1px solid #5d5442;
+    border-radius: 13px;
+    margin-bottom: 20px;
+}
+.footer-socials h2 { color: #fff7e5; font-size: 1rem; font-weight: 750; overflow-wrap: anywhere; }
+.footer-socials p { color: #d9ccad; font-size: .79rem; margin-top: 3px; }
+.footer-social-list { display: flex; flex-wrap: wrap; gap: 7px; padding: 0; margin: 0; list-style: none; }
+.footer-social-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 34px;
+    padding: 6px 10px;
+    border: 1px solid #736044;
+    border-radius: 7px;
+    color: #fff3d6;
+    background: #3b3528;
+    font-size: .78rem;
+    font-weight: 690;
+}
+.footer-social-item i { color: #f2c95a; }
+.footer-social-pending { background: #302d26; border-color: #5f5642; color: #e6d8b9; }
+.footer-social-pending i { color: #cfb369; }
+.footer-social-list a:hover { color: #fbefd0; background: #4d3d25; border-color: #b58d36; }
+@media (max-width: 700px) {
+    .footer-socials { grid-template-columns: minmax(0, 1fr); }
+}
 .management .owner-sidebar, .access-brand { background: #262624; }
 .management .owner-menu a[aria-current=page] { background: #484133; box-shadow: inset 3px 0 #e1bb52; }
 .owner-menu-group > p { color: #dbcdaf; }

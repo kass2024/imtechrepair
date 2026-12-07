@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.0
+
+- Added editable social profiles with placeholders in the branded footer.
+- Filled the catalogue’s missing photos and added illustrated category covers for products with an empty gallery.
+
 ## 0.7.0
 
 - Redesigned the Gemini chat with targeted product matching, budget filters and stock cards.

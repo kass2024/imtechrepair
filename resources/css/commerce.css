@@ -1,7 +1,7 @@
 .product-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; }
 .product-card { display:flex; min-width:0; flex-direction:column; border:1px solid var(--color-border); border-radius:13px; overflow:hidden; background:white; }
 .product-card:hover { border-color:#93b3f1; box-shadow:0 8px 25px #0f172a0a; }
-.product-cover { display:grid; place-items:center; position:relative; background:#eef2f7; width:100%; aspect-ratio:1.24; color:var(--color-secondary); font-size:2.5rem; }
+.product-cover { display:grid; place-items:center; position:relative; background:#f2ede2; width:100%; aspect-ratio:1.24; color:var(--color-secondary); font-size:2.5rem; }
 .product-cover img { width:100%; height:100%; position:absolute; inset:0; object-fit:contain; }
 .product-body { display:flex; flex-direction:column; gap:7px; padding:14px; flex:1; }
 .product-body h3 { min-height:2.3em; font-size:1rem; letter-spacing:-.023em; }

@@ -13,8 +13,10 @@
     <div class="page-head"><nav class="crumbs" aria-label="Breadcrumb"><a href="{{ route('home') }}">Home</a> / <a href="{{ route('shop') }}">Shop</a> / <a href="{{ route('shop',['category'=>$product->category->slug]) }}">{{ $product->category->name }}</a> / {{ $product->name }}</nav></div>
     <section class="product-main">
         <div>
-            <div class="product-cover">@if($product->picture)<img data-gallery-main src="{{ asset($product->picture) }}" alt="{{ $product->images->first()->alt ?? $product->name }}">@else<x-icon name="package" />@endif</div>
-            @if(str_starts_with($product->images->first()?->alt ?? '', 'Illustrative photo for '))
+            <div class="product-cover"><img data-gallery-main src="{{ asset($product->storefront_picture) }}" alt="{{ $product->images->first()?->alt ?? ($product->picture ? $product->name : 'Category illustration') }}"></div>
+            @if(!$product->picture)
+                <p class="product-photo-caption">Category illustration</p>
+            @elseif(str_starts_with($product->images->first()?->alt ?? '', 'Illustrative photo for '))
                 <p class="product-photo-caption">Illustrative photo</p>
             @endif
             @if($product->images->count() > 1)<div class="gallery">@foreach($product->images as $image)

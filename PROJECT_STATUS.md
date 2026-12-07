@@ -64,3 +64,9 @@ The 122 starter listings represent common types of computers, accessories, stora
 The built-in OpenAI ImageGen tool created the illustrated photos in `public/images/catalog`. The prompt requested a warm ivory studio contact sheet of a desktop tower, printer, graphics card, keyboard and mouse, webcam, laptop backpack, network switch, USB-C dock, UPS, memory and SSD, flash drive and memory card, and Ethernet cable, with no branding or text.
 
 Representative South African retail references informed the starting prices for broad product types. Actual models, capacities and supplier costs can differ. [Evetech laptops](https://www.evetech.co.za/laptop-deals-under-r15000-south-africa/l/2182) [Takealot chargers](https://www.takealot.com/astrum-65w-universal-laptop-charger-with-usb-c-14-tips-12-20v-cu/PLID68152162) [GeeWiz HDMI cable](https://www.geewiz.co.za/hdmi-cable/173209-hdmi-to-hdmi-cable-18m-v14.html)
+
+## Social links and catalogue photography
+
+The footer shows ten social media profiles in the existing gold and charcoal colours. Their links start blank. Add a profile URL in Admin → Settings → Social media links to make its footer item clickable.
+
+The built-in OpenAI ImageGen tool generated 18 illustrative covers, saved as WebP files in public/images/catalog. The prompt set requested three studio contact sheets on warm ivory backgrounds with soft shadows and no branding. The first showed a laptop stand, cooling pad, speakers, South African multiplug, laptop battery and microSD card. The second showed a card reader, all-in-one PC, ink cartridges, toner, CPU and motherboard. The third showed a power supply, desktop case, CPU cooler, case fan, replacement laptop display and replacement keyboard. The upgrade adds these photos only where a starter product has an empty gallery. Owners can replace or remove them in the product editor.

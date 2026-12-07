@@ -27,6 +27,8 @@ After migrating to the catalog and WhatsApp release, run `php artisan db:seed --
 
 Shop chat transcripts and the staff inbox are available after the chat migration. See [Shop chat setup](STORE_CHAT.md) for verifying the assistant and checking the inbox.
 
+Upload the public catalogue assets before running the missing-photo migration. Manage the footer profile links under **Admin → Settings → Social media links**.
+
 During routine deployments, use `php artisan migrate --force`, then `php artisan optimize`. Preserve the production application key and runtime directories. If interactive SSH is unavailable, use cPanel Terminal or ask the host operator to run the Artisan commands through a private shell. A one-time cPanel cron can run migrations with the account's PHP CLI and write output to a private log. Remove it after verifying `php artisan migrate:status`. Initial owner creation needs an interactive shell. Request account-level shell access or support to run it. Avoid web-accessible setup or migration endpoints.
 
 ## Jobs and validation

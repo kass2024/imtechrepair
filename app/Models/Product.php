@@ -72,6 +72,17 @@ class Product extends Model
             : $this->variants->contains(fn (ProductVariant $variant) => $variant->active && $variant->stock > 0));
     }
 
+    public function getStorefrontPictureAttribute(): string
+    {
+        if ($this->picture) {
+            return $this->picture;
+        }
+
+        $photo = config('storefront.category_photos')[$this->category?->slug] ?? null;
+
+        return $photo ? 'images/'.$photo.'.webp' : 'images/technology-hero.webp';
+    }
+
     public function getPictureAttribute(): ?string
     {
         return $this->images->first()?->path;

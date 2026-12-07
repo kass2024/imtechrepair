@@ -153,6 +153,7 @@ class OwnerSettingsController
 
     public function saveSettings(Request $request, StoreSettings $settings)
     {
+        $socialRules = array_fill_keys(array_keys(config('storefront.social_profiles')), ['nullable', 'url:https', 'max:500']);
         $data = $request->validate(['name' => 'required|string|max:80', 'email' => 'nullable|email:rfc|max:254',
             'owner_email' => 'nullable|email:rfc|max:254', 'phone' => 'nullable|string|max:30',
             'whatsapp' => ['nullable', 'regex:/\A\+?[1-9]\d{8,14}\z/'], 'hours' => 'nullable|string|max:150',
@@ -162,7 +163,7 @@ class OwnerSettingsController
             'tax_bps' => 'required|integer|between:0,10000', 'cod' => 'nullable|boolean', 'bank' => 'nullable|boolean',
             'bank_instructions' => 'nullable|string|max:1200', 'photo' => ['nullable', ...Images::RULES],
             'primary' => 'required|hex_color|size:7', 'secondary' => 'required|hex_color|size:7',
-            'accent' => 'required|hex_color|size:7', 'promotion' => 'required|hex_color|size:7']);
+            'accent' => 'required|hex_color|size:7', 'promotion' => 'required|hex_color|size:7', ...$socialRules]);
         if ($data['currency'] !== $settings->get('currency') && Order::exists()) {
             throw ValidationException::withMessages(['currency' => 'Currency cannot change after orders have been recorded.']);
         }

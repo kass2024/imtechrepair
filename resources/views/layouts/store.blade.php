@@ -68,6 +68,7 @@
             <div><button class="btn btn-primary">Subscribe</button></div>
         </form>
     </div>
+    <x-footer-socials />
     <div class="wrap footer-end">© {{ now(config('store.timezone'))->year }} {{ $store->get('name') }} · South Africa · {{ $store->get('currency') }}</div>
 </footer>
 @php($chat = $store->whatsapp($whatsappMessage ?? 'Hi, I would like help from '.$store->get('name').'.'))

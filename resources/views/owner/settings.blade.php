@@ -25,6 +25,13 @@
 <x-field label="Announcement bar" name="announcement" :value="$settings['announcement']" />
 @if($settings['logo'])<img class="max-w-40" src="{{ asset($settings['logo']) }}" alt="Current logo">@endif
 <x-field label="Business logo (JPG, PNG, WebP)" name="photo" type="file" accept="image/jpeg,image/png,image/webp" />
+<h2>Social media links</h2>
+<p class="muted">Enter a profile URL to activate its footer link. Leave it blank to show the platform as coming soon.</p>
+<div class="two">
+    @foreach(config('storefront.social_profiles') as $network => [$label, $icon])
+        <x-field :label="$label.' profile URL'" :name="$network" type="url" placeholder="https://" maxlength="500" :value="$settings[$network]" />
+    @endforeach
+</div>
 <h2>Brand colours</h2>
 <div class="two">@foreach(['primary','secondary','accent','promotion'] as $key)<x-field :label="ucfirst($key)" :name="$key" type="color" required :value="$settings[$key]" />@endforeach</div>
 <h2>Booking fees</h2>

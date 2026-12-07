@@ -19,21 +19,33 @@ final class StoreSettings
     public function all(): array
     {
         return $this->values ??= array_replace(
-            config('store.business'),
+            $this->defaults(),
             DB::table('settings')->pluck('value', 'key')->all(),
         );
+    }
+
+    private function defaults(): array
+    {
+        return config('store.business') + array_fill_keys(array_keys(config('storefront.social_profiles', [])), '');
     }
 
     public function save(array $values): void
     {
         $rows = [];
-        foreach (array_intersect_key($values, config('store.business')) as $key => $value) {
+        foreach (array_intersect_key($values, $this->defaults()) as $key => $value) {
             $rows[] = ['key' => $key, 'value' => $value ?? ''];
         }
         if ($rows) {
             DB::table('settings')->upsert($rows, ['key'], ['value']);
         }
         $this->values = null;
+    }
+
+    public function socialUrl(string $network): ?string
+    {
+        $url = $this->get($network);
+
+        return str_starts_with($url, 'https://') && filter_var($url, FILTER_VALIDATE_URL) ? $url : null;
     }
 
     public function whatsapp(string $message): ?string

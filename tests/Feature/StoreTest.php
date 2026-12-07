@@ -267,6 +267,49 @@ class StoreTest extends TestCase
         $this->get('/cart')->assertOk()->assertSee($product->name)->assertSee('R349.95');
     }
 
+    public function test_footer_shows_empty_social_profiles_until_the_owner_adds_a_url(): void
+    {
+        $this->get('/')->assertOk()
+            ->assertSee('Follow IMTECHREPAIR')
+            ->assertSee('Profile links coming soon.')
+            ->assertSee('Instagram')
+            ->assertSee('TikTok')
+            ->assertDontSee('href=""', false);
+
+        $owner = $this->owner();
+        $this->actingAs($owner)->get(route('owner.settings'))->assertOk()->assertSee('Facebook profile URL');
+        $settings = app(StoreSettings::class)->all();
+        $request = collect($settings)->only([
+            'name', 'currency', 'symbol', 'tax_bps', 'callout_terms', 'primary', 'secondary', 'accent', 'promotion',
+        ])->all() + ['callout_fee' => '450.00'];
+        $this->patch(route('owner.settings.update'), $request + ['social_facebook' => 'javascript:alert(1)'])
+            ->assertSessionHasErrors('social_facebook');
+        $this->patch(route('owner.settings.update'), $request + ['social_facebook' => 'https://www.facebook.com/example'])
+            ->assertSessionHasNoErrors()->assertRedirect();
+        $this->get('/')->assertOk()->assertSee('href="https://www.facebook.com/example"', false);
+        $this->patch(route('owner.settings.update'), $request + ['social_facebook' => ''])
+            ->assertSessionHasNoErrors()->assertRedirect();
+        $this->get('/')->assertOk()->assertDontSee('href="https://www.facebook.com/example"', false);
+    }
+
+    public function test_starter_products_have_photos_and_empty_galleries_use_a_category_illustration(): void
+    {
+        $products = Product::query()->where('sku', 'like', 'CAT-%')->with('images')->get();
+        $this->assertCount(122, $products);
+        foreach ($products as $product) {
+            $this->assertNotNull($product->picture, $product->name);
+            $this->assertFileExists(public_path($product->picture));
+        }
+
+        $product = $products->firstWhere('slug', 'replacement-laptop-keyboard');
+        $this->get(route('products.show', $product))->assertOk()->assertSee('images/catalog/replacement-laptop-keyboard.webp');
+        $product->images()->delete();
+        $this->get(route('products.show', $product))->assertOk()
+            ->assertSee('images/catalog/graphics-card.webp')
+            ->assertSee('Category illustration');
+        $this->assertFalse($product->images()->exists());
+    }
+
     public function test_storefront_shows_accessories_repairs_and_map_using_the_configured_address(): void
     {
         $this->get('/')->assertOk()

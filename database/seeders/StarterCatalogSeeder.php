@@ -15,8 +15,9 @@ class StarterCatalogSeeder extends Seeder
         $categories = Category::pluck('id', 'slug');
 
         $prices = require __DIR__.'/data/initial-retail-prices.php';
+        $newPhotos = array_fill_keys(require __DIR__.'/data/starter-photo-additions.php', true);
 
-        DB::transaction(function () use ($categories, $prices): void {
+        DB::transaction(function () use ($categories, $prices, $newPhotos): void {
             foreach (config('starter-catalog') as $category => $group) {
                 $categoryId = $categories->get($category);
 
@@ -44,7 +45,7 @@ class StarterCatalogSeeder extends Seeder
                         'stock' => 0,
                         'active' => true,
                     ]);
-                    $image = $item[2] ?? $group['image'] ?? null;
+                    $image = isset($newPhotos[$slug]) ? 'catalog/'.$slug : ($item[2] ?? $group['image'] ?? null);
 
                     if ($image) {
                         $product->images()->create([
