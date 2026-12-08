@@ -17,6 +17,7 @@
 <x-field label="Business name" name="name" required :value="$settings['name']" />
 <x-field label="Business phone" name="phone" type="tel" :value="$settings['phone']" />
 <x-field label="Public email address" name="email" type="email" :value="$settings['email']" />
+<x-field label="Additional public email address" name="secondary_email" type="email" :value="$settings['secondary_email']" />
 <x-field label="Owner notification email" name="owner_email" type="email" :value="$settings['owner_email']" />
 <x-field label="WhatsApp number with country code" name="whatsapp" type="tel" placeholder="+27…" :value="$settings['whatsapp']" />
 <x-field label="Operating hours" name="hours" :value="$settings['hours']" />

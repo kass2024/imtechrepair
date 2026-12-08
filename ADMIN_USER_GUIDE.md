@@ -20,4 +20,4 @@ After signing in, confirm your authenticator to enter **Dashboard**. Select **Ad
 | Set checkout and branding | **Delivery & collection**, **Discount codes** and **Settings** hold delivery pricing, checkout controls, fee terms, business details and brand colours. |
 | Moderate and manage access | **Reviews**, **Customers**, **Users & roles** and **Audit log** show submitted reviews, deletion requests, staff permissions and audited changes. |
 
-For a one-person store, use the owner account and the daily dashboard. If staff are added, have each person register and verify their own account, assign the narrowest suitable role and have them enroll MFA. Review failed email jobs and open payments regularly.
+Use the owner account and the daily dashboard. In single-owner mode, adding staff roles is disabled. Review failed email jobs and open payments regularly.

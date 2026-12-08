@@ -4,7 +4,7 @@ return [
     'timezone' => 'Africa/Johannesburg',
     'provinces' => ['Eastern Cape', 'Free State', 'Gauteng', 'KwaZulu-Natal', 'Limpopo', 'Mpumalanga', 'Northern Cape', 'North West', 'Western Cape'],
     'business' => [
-        'name' => env('APP_NAME', 'IMTECHREPAIR'), 'email' => 'i.mtechrepair@outlook.com', 'owner_email' => '', 'phone' => '+27 65 956 2513', 'whatsapp' => '27659562513',
+        'name' => env('APP_NAME', 'IMTECHREPAIR'), 'email' => 'info@imtechrepair.com', 'secondary_email' => 'i.mtechrepair@outlook.com', 'owner_email' => 'info@imtechrepair.com', 'phone' => '+27 65 956 2513', 'whatsapp' => '27659562513',
         'social_instagram' => 'https://www.instagram.com/i.mtechrepair/',
         'hours' => '', 'address' => '129 Longmarket Street, Cape Town City Centre, Cape Town', 'callout_fee' => '45000',
         'callout_terms' => 'The call-out fee covers technician travel. Labour and parts are quoted separately for your approval.',
@@ -22,5 +22,6 @@ return [
             'passphrase' => env('PAYFAST_PASSPHRASE'),
         ],
     ],
+    'single_owner' => env('STORE_SINGLE_OWNER', true),
     'require_staff_mfa' => env('STORE_REQUIRE_STAFF_MFA', true),
 ];

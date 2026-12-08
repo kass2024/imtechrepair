@@ -38,7 +38,7 @@ The broader brief's alternate online processors, paid booking checkout, supplier
 
 ## Storefront and owner workspace update
 
-The refreshed storefront uses an original split hero, shop search, a photographic category shelf and sale filters. The dedicated /owner/login uses Laravel Fortify and accepts staff accounts. The one-time /owner/setup is restricted to local loopback requests and closes after owner creation. The dashboard links directly to the product editor, where listings can be saved as drafts or published.
+The refreshed storefront uses an original split hero, shop search, a photographic category shelf and sale filters. The dedicated /owner/login uses Laravel Fortify and accepts staff accounts. The owner account is provisioned privately from the terminal. The shop is configured for one staff account. The dashboard links directly to the product editor, where listings can be saved as drafts or published.
 
 Category artwork was created with OpenAI's built-in ImageGen and saved as six WebP files under public/images/categories. The prompt requested a three-by-two contact sheet of realistic catalog packshots on identical pale blue-gray backgrounds, with a graphite laptop, silver monitor, graphite headphones, portable SSD, white Wi-Fi router and coiled USB-C cable centered in separate cells. The shots used clean studio lighting and omitted text and branding.
 

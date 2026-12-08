@@ -20,12 +20,23 @@ Artisan::command('store:owner {email}', function () {
 
         return 1;
     }
-    $role = Role::where('name', 'Super Administrator')->firstOrFail();
-    DB::transaction(function () use ($data, $role) {
+    $created = DB::transaction(function () use ($data) {
+        $role = Role::where('name', 'Super Administrator')->lockForUpdate()->firstOrFail();
+        if (config('store.single_owner') && User::has('roles')->exists()) {
+            return false;
+        }
+
         $user = User::create($data);
         $user->markEmailAsVerified();
         $user->roles()->attach($role);
-    });
+
+        return true;
+    }, 3);
+    if (! $created) {
+        $this->error('This store already has an owner account.');
+
+        return 1;
+    }
     $this->info('Owner account created. Sign in and enroll an authenticator.');
 
     return 0;

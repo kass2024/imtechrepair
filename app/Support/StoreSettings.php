@@ -41,6 +41,11 @@ final class StoreSettings
         $this->values = null;
     }
 
+    public function contactEmails(): array
+    {
+        return array_values(array_unique(array_filter([$this->get('email'), $this->get('secondary_email')])));
+    }
+
     public function socialUrl(string $network): ?string
     {
         $url = $this->get($network);

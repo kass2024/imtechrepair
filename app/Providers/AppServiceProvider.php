@@ -54,7 +54,8 @@ class AppServiceProvider extends ServiceProvider
         ]);
         RateLimiter::for('two-factor', fn (Request $request) => Limit::perMinute(5)->by($request->session()->get('login.id') ?: $request->ip()));
         foreach (StoreSettings::PERMISSIONS as $permission) {
-            Gate::define($permission, fn (User $user) => $user->hasPermission($permission));
+            Gate::define($permission, fn (User $user) => ($permission !== 'users' || ! config('store.single_owner'))
+                && $user->hasPermission($permission));
         }
         View::composer('layouts.store', function ($view) {
             $request = request();

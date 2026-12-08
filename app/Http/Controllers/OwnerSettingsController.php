@@ -155,7 +155,7 @@ class OwnerSettingsController
     {
         $socialRules = array_fill_keys(array_keys(config('storefront.social_profiles')), ['nullable', 'url:https', 'max:500']);
         $data = $request->validate(['name' => 'required|string|max:80', 'email' => 'nullable|email:rfc|max:254',
-            'owner_email' => 'nullable|email:rfc|max:254', 'phone' => 'nullable|string|max:30',
+            'secondary_email' => 'nullable|email:rfc|max:254', 'owner_email' => 'nullable|email:rfc|max:254', 'phone' => 'nullable|string|max:30',
             'whatsapp' => ['nullable', 'regex:/\A\+?[1-9]\d{8,14}\z/'], 'hours' => 'nullable|string|max:150',
             'address' => 'nullable|string|max:200', 'announcement' => 'nullable|string|max:140',
             'callout_fee' => ['required', 'regex:'.OwnerCatalogController::AMOUNT], 'callout_terms' => 'required|string|max:500',

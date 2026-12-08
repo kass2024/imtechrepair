@@ -66,8 +66,6 @@ Route::middleware('auth')->group(function () {
 
 Route::get('/owner/login', [OwnerAccessController::class, 'login'])->name('owner.login');
 Route::post('/owner/login', [OwnerAccessController::class, 'authenticate'])->middleware(['guest', 'throttle:login'])->name('owner.login.store');
-Route::get('/owner/setup', [OwnerAccessController::class, 'setup'])->middleware('guest')->name('owner.setup');
-Route::post('/owner/setup', [OwnerAccessController::class, 'create'])->middleware(['guest', 'throttle:5,1'])->name('owner.setup.store');
 
 Route::prefix('owner')->name('owner.')->middleware(['auth', 'verified', StaffMfa::class])->group(function () {
     Route::get('/', [OwnerOperationsController::class, 'dashboard'])->can('dashboard')->name('dashboard');

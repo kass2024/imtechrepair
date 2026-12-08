@@ -10,7 +10,7 @@
 <x-check label="You may use these details to reply to my message." name="consent" required />
 <div><button class="btn btn-primary">Send message</button></div></form>
 <aside class="panel stack"><h2>Customer support</h2>
-@if($store->get('email'))<a class="text-link" href="mailto:{{ $store->get('email') }}"><x-icon name="mail" /> {{ $store->get('email') }}</a>@endif
+@foreach($store->contactEmails() as $email)<a class="text-link" href="mailto:{{ $email }}"><x-icon name="mail" /> {{ $email }}</a>@endforeach
 @if($store->get('phone'))<a class="text-link" href="tel:{{ preg_replace('/[^0-9+]/','',$store->get('phone')) }}"><x-icon name="phone" /> {{ $store->get('phone') }}</a>@endif
 @if($store->get('hours'))<p><x-icon name="clock" /> {{ $store->get('hours') }}</p>@endif
 @if($store->get('address'))<p><x-icon name="map-pin" /> {{ $store->get('address') }}</p>@endif
