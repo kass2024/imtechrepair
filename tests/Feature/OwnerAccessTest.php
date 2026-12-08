@@ -48,7 +48,10 @@ class OwnerAccessTest extends TestCase
         $customer = User::factory()->create();
         $this->actingAs($owner)->get(route('owner.dashboard'))->assertOk()->assertDontSee('Users &amp; roles', false);
         $this->get(route('owner.users'))->assertForbidden();
-        $this->patch(route('owner.users.update', $customer), ['roles' => [Role::where('name', 'Administrator')->value('id')]])
+        $token = str_repeat('t', 40);
+        $this->withSession(['_token' => $token])->patch(route('owner.users.update', $customer), [
+            '_token' => $token, 'roles' => [Role::where('name', 'Administrator')->value('id')],
+        ])
             ->assertForbidden();
         $this->assertFalse($customer->roles()->exists());
     }
