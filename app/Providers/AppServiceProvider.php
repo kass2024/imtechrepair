@@ -23,6 +23,11 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->scoped(StoreSettings::class);
+        // Inventory reservations and foreign keys require transactional tables.
+        $this->app['config']->set([
+            'database.connections.mysql.engine' => 'InnoDB',
+            'database.connections.mariadb.engine' => 'InnoDB',
+        ]);
     }
 
     public function boot(): void
