@@ -23,6 +23,7 @@ use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
@@ -102,6 +103,39 @@ class StoreTest extends TestCase
         $inventory->roles()->attach(Role::where('name', 'Inventory Manager')->firstOrFail());
         $this->actingAs($inventory)->get('/owner/inventory')->assertOk();
         $this->get('/owner/orders')->assertForbidden();
+    }
+
+    public function test_contact_form_saves_enquiry_and_emails_the_support_mailbox(): void
+    {
+        $data = [
+            'name' => 'Store Customer',
+            'email' => 'customer@example.test',
+            'subject' => 'Laptop charger',
+            'message' => "Do you stock a 65W charger?\n<script>alert(1)</script>",
+            'consent' => 1,
+        ];
+
+        $this->post(route('contact.send'), $data)
+            ->assertRedirect(route('contact'))
+            ->assertSessionHas('status', 'Your message has been sent.');
+
+        $this->assertDatabaseHas('inquiries', [
+            'email' => $data['email'], 'subject' => $data['subject'], 'message' => $data['message'],
+        ]);
+        Queue::assertPushed(SendStoreEmail::class, 2);
+        Queue::assertPushed(SendStoreEmail::class, fn ($job) => $job->recipient === $data['email']
+            && $job->subject === 'Message received');
+
+        $job = Queue::pushed(SendStoreEmail::class)->sole(fn ($job) => $job->subject === 'New contact message');
+        $job->handle(app(StoreSettings::class));
+        $email = Mail::getSymfonyTransport()->messages()->sole()->getOriginalMessage();
+
+        $this->assertSame('info@imtechrepair.com', $email->getTo()[0]->getAddress());
+        $this->assertSame($data['email'], $email->getReplyTo()[0]->getAddress());
+        $this->assertStringContainsString($data['subject'], $email->getHtmlBody());
+        $this->assertStringContainsString('Do you stock a 65W charger?', $email->getHtmlBody());
+        $this->assertStringContainsString('&lt;script&gt;alert(1)&lt;/script&gt;', $email->getHtmlBody());
+        $this->assertStringNotContainsString($data['message'], $email->getHtmlBody());
     }
 
     public function test_guest_checkout_calculates_money_and_replay_creates_one_order(): void

@@ -17,6 +17,18 @@ Alpine.data('carousel', () => ({
 
 Alpine.start();
 
+for (const button of document.querySelectorAll('[data-password-toggle]')) {
+    const password = document.getElementById(button.getAttribute('aria-controls'));
+    const icon = button.querySelector('i');
+    button.hidden = false;
+    button.addEventListener('click', () => {
+        const reveal = password.type === 'password';
+        password.type = reveal ? 'text' : 'password';
+        button.setAttribute('aria-label', reveal ? 'Hide password' : 'Show password');
+        icon.className = reveal ? 'icon-eye-off' : 'icon-eye';
+    });
+}
+
 for (const form of document.querySelectorAll('[data-search]')) {
     const input = form.querySelector('input');
     const box = form.querySelector('[data-suggestions]');

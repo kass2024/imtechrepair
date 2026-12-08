@@ -135,6 +135,11 @@ class OwnerSettingsController
     public function settings(StoreSettings $store, PayfastGateway $gateway, PaymentMethods $payments, StoreChat $chat)
     {
         $payfast = $gateway->enabled();
+        $mailConfigured = filled(config('mail.from.address')) && match (config('mail.default')) {
+            'smtp' => filled(config('mail.mailers.smtp.host')),
+            'sendmail' => filled(config('mail.mailers.sendmail.path')) && function_exists('proc_open'),
+            default => false,
+        };
         $checks = [
             ['Published products in stock', Product::live()->inStock()->exists(), route('owner.products')],
             ['Active delivery or collection method', ShippingRate::where('active', true)->exists(), route('owner.resource', 'shipping')],
@@ -143,8 +148,7 @@ class OwnerSettingsController
             ['Approved terms and privacy policy published', Page::where('published', true)
                 ->whereIn('slug', ['terms-and-conditions', 'privacy-policy'])->count() === 2, route('owner.resource', 'pages')],
             ['Customer and owner email addresses', filled($store->get('email')) && filled($store->get('owner_email')), null],
-            ['SMTP host and sender configured', config('mail.default') === 'smtp'
-                && filled(config('mail.mailers.smtp.host')) && filled(config('mail.from.address')), null],
+            ['Email sender and delivery transport configured', $mailConfigured, null],
             ['Gemini chat configured', $chat->enabled(), null],
         ];
 

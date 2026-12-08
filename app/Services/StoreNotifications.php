@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Jobs\SendStoreEmail;
 use App\Models\Booking;
+use App\Models\Inquiry;
 use App\Models\Order;
 use App\Support\StoreSettings;
 
@@ -11,11 +12,20 @@ class StoreNotifications
 {
     public function __construct(private StoreSettings $settings) {}
 
-    public function send(?string $email, string $subject, string $copy, ?string $url = null): void
+    public function send(?string $email, string $subject, string $copy, ?string $url = null, ?string $replyTo = null): void
     {
         if ($email && filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            SendStoreEmail::dispatch($email, $subject, $copy, $url)->afterCommit();
+            SendStoreEmail::dispatch($email, $subject, $copy, $url, $replyTo)->afterCommit();
         }
+    }
+
+    public function inquiry(Inquiry $inquiry): void
+    {
+        $copy = "From: {$inquiry->name} ({$inquiry->email})\nSubject: {$inquiry->subject}\n\n{$inquiry->message}";
+
+        $this->send(config('store.contact_recipient'), 'New contact message', $copy,
+            route('owner.messages.edit', $inquiry), replyTo: $inquiry->email);
+        $this->send($inquiry->email, 'Message received', 'Thank you for contacting us. We will respond to your enquiry by email.');
     }
 
     public function owner(string $subject, string $copy, ?string $url = null): void

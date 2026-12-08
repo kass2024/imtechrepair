@@ -36,6 +36,26 @@
 .access-icon { width: 46px; height: 46px; margin-bottom: 4px; }
 .access-credentials { display: grid; gap: 16px; }
 .access-credentials input, .access-credentials .btn { min-height: 48px; }
+.access-password { position: relative; }
+.access-password input { width: 100%; padding-inline-end: 50px; }
+.access-password input::-ms-reveal { display: none; }
+.access-password button {
+    position: absolute;
+    inset-inline-end: 3px;
+    inset-block-start: 3px;
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: #566477;
+    font-size: 1.12rem;
+    cursor: pointer;
+}
+.access-password button:hover { background: #f8eed7; color: #74500d; }
+.access-password button:focus-visible { outline-offset: -2px; }
 .access-credentials .btn { justify-content: space-between; padding-inline: 16px; margin-top: 3px; }
 .access-help { justify-self: start; font-size: .85rem; }
 

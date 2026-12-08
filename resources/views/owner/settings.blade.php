@@ -46,7 +46,7 @@
 <x-check label="Allow bank transfer" name="bank" :checked="$settings['bank'] === '1'" />
 <x-field label="Bank transfer instructions" name="bank_instructions" type="textarea" :value="$settings['bank_instructions']" />
 <p>Payfast · <strong>{{ $payfast ? (config('store.payments.payfast.sandbox') ? 'Sandbox selected' : 'Live mode selected') : 'Disabled' }}</strong></p>
-<p class="muted">Set Payfast and SMTP credentials in the hosting environment. See the deployment guide for setup and backups.</p>
+<p class="muted">Contact form messages go to {{ config('store.contact_recipient') }}. Manage delivery settings and Payfast credentials in the hosting environment.</p>
 <div><button class="btn btn-primary">Save settings</button></div>
 </form>
 @endsection

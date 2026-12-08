@@ -15,17 +15,27 @@ class SendStoreEmail implements ShouldBeEncrypted, ShouldQueue
 
     public int $tries = 3;
 
+    public ?string $replyTo = null;
+
     public function __construct(
         public string $recipient,
         public string $subject,
         public string $copy,
         public ?string $url = null,
-    ) {}
+        ?string $replyTo = null,
+    ) {
+        $this->replyTo = $replyTo;
+    }
 
     public function handle(StoreSettings $settings): void
     {
         $brand = $settings->get('name');
         Mail::send('mail.store', ['brand' => $brand, 'heading' => $this->subject, 'copy' => $this->copy, 'url' => $this->url],
-            fn (Message $message) => $message->to($this->recipient)->subject($brand.' — '.$this->subject));
+            function (Message $message) use ($brand) {
+                $message->to($this->recipient)->subject($brand.' — '.$this->subject);
+                if ($this->replyTo) {
+                    $message->replyTo($this->replyTo);
+                }
+            });
     }
 }

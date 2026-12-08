@@ -37,7 +37,7 @@ Artisan::command('store:owner {email}', function () {
 
         return 1;
     }
-    $this->info('Owner account created. Sign in and enroll an authenticator.');
+    $this->info('Owner account created. Sign in at /owner/login.');
 
     return 0;
 })->purpose('Create an owner login with a password entered privately');

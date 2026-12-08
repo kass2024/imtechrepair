@@ -32,7 +32,7 @@
     "src": "node_modules/lucide/font/lucide.woff2"
   },
   "resources/css/app.css": {
-    "file": "assets/app-WXOddNh3.css",
+    "file": "assets/app-Cbzr3AkS.css",
     "src": "resources/css/app.css",
     "isEntry": true,
     "name": "app",
@@ -41,7 +41,7 @@
     ]
   },
   "resources/js/app.js": {
-    "file": "assets/app-BIeD6NKw.js",
+    "file": "assets/app-D0sNLrLx.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true

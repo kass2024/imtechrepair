@@ -73,8 +73,7 @@ class SupportController
         $input = $request->validate(['name' => 'required|string|max:120', 'email' => 'required|email:rfc|max:254',
             'subject' => 'required|string|max:150', 'message' => 'required|string|min:10|max:3000', 'consent' => 'accepted']);
         $inquiry = Inquiry::create($input);
-        $notify->send($inquiry->email, 'Message received', 'Thank you for contacting us. We will respond to your enquiry by email.');
-        $notify->owner('New contact message', 'A new enquiry is available in the owner dashboard.', route('owner.messages.edit', $inquiry));
+        $notify->inquiry($inquiry);
 
         return redirect()->route('contact')->with('status', 'Your message has been sent.');
     }

@@ -2,6 +2,8 @@
 [class^="icon-"], [class*=" icon-"] { font-family: lucide; font-style: normal; line-height: 1; -webkit-font-smoothing: antialiased; }
 .icon-cpu:before { content: "\e0ad"; }
 .icon-search:before { content: "\e154"; }
+.icon-eye:before { content: "\e0be"; }
+.icon-eye-off:before { content: "\e0bf"; }
 .icon-user-round:before { content: "\e46c"; }
 .icon-heart:before { content: "\e0f5"; }
 .icon-shopping-cart:before { content: "\e15f"; }

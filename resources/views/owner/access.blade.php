@@ -42,7 +42,16 @@
                 <form class="access-credentials" method="post" action="{{ route('owner.login.store') }}">
                     @csrf
                     <x-field label="Email address" name="email" type="email" autocomplete="username" required />
-                    <x-field label="Password" name="password" type="password" autocomplete="current-password" required />
+                    <div class="field">
+                        <label for="owner-password">Password</label>
+                        <div class="access-password">
+                            <input id="owner-password" name="password" type="password" autocomplete="current-password" required>
+                            <button type="button" data-password-toggle aria-controls="owner-password" aria-label="Show password" hidden>
+                                <x-icon name="eye" />
+                            </button>
+                        </div>
+                        @error('password')<small class="text-error">{{ $message }}</small>@enderror
+                    </div>
                     <button class="btn btn-primary">Sign in to dashboard <x-icon name="arrow-up-right" /></button>
                 </form>
                 <a class="text-link access-help" href="{{ route('password.request') }}">Forgot your password?</a>

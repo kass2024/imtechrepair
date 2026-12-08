@@ -13,6 +13,7 @@ return [
         'primary' => '#202124', 'secondary' => '#75520A', 'accent' => '#D5AA2F', 'promotion' => '#E6BF58',
     ],
     'default_map_coordinates' => '-33.92432,18.42158',
+    'contact_recipient' => env('STORE_CONTACT_RECIPIENT') ?: 'info@imtechrepair.com',
     'payments' => [
         'payfast' => [
             'enabled' => (bool) env('PAYFAST_ENABLED', false),
