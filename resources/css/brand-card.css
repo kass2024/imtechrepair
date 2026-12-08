@@ -105,17 +105,6 @@
 @media (max-width: 700px) {
     .footer-socials { grid-template-columns: minmax(0, 1fr); }
 }
-.management .owner-sidebar, .access-brand { background: #262624; }
-.management .owner-menu a[aria-current=page] { background: #484133; box-shadow: inset 3px 0 #e1bb52; }
-.owner-menu-group > p { color: #dbcdaf; }
-.management .owner-menu a:focus-visible, .access-brand a:focus-visible { outline-color: #efd170; }
-.overview-metrics .metric-icon { background: #f8efda; color: #705021; }
-.attention-item { background: #f7f2e7; }
-.attention-item i { color: #705021; }
-a.attention-item:hover { background: #f3ead3; }
-.access-setup { background: #fbf1d9; border-color: #eeddb3; }
-.access-setup .text-link { color: #75520a; }
-.access-icon { color: #f4d46f; }
 @media (max-width: 850px) { .repairs-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
 @media (max-width: 700px) {
     .site-header .logo-upload { width: 65px; height: 43px; padding: 4px 7px; }

@@ -23,5 +23,5 @@ return [
         ],
     ],
     'single_owner' => env('STORE_SINGLE_OWNER', true),
-    'require_staff_mfa' => env('STORE_REQUIRE_STAFF_MFA', true),
+    'require_staff_mfa' => env('STORE_REQUIRE_STAFF_MFA', false),
 ];

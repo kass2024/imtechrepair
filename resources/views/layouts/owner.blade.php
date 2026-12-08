@@ -1,6 +1,6 @@
 @inject('store', 'App\Support\StoreSettings')
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">
 <title>@yield('title','Dashboard') | {{ $store->get('name') }}</title>
 <link rel="icon" href="{{ asset('images/branding/im-tech-repair-icon.png') }}">
 @vite(['resources/css/app.css','resources/js/app.js'])</head>
@@ -8,7 +8,8 @@
 <a class="btn btn-primary skip" href="#owner-main">Skip to content</a>
 <div class="owner-shell">
     <aside class="owner-sidebar" x-data="navigation">
-        <div class="owner-brand"><x-logo />
+        <div class="owner-brand">
+            <div class="owner-identity"><x-logo /><span>Store admin</span></div>
             <button type="button" class="btn owner-nav-toggle" aria-controls="owner-nav" x-bind:aria-expanded="open" @click="toggle"><x-icon name="menu" /> Menu</button>
         </div>
         <nav class="owner-menu" id="owner-nav" x-bind:class="classes" aria-label="Owner workspace">
@@ -58,8 +59,11 @@
         <div class="workspace-bar">
             <a class="text-link" href="{{ route('home') }}"><x-icon name="external-link" /> View storefront</a>
             <div class="actions">
-                <a class="workspace-account" href="{{ route('account.security') }}"><x-icon name="user-round" /> {{ auth()->user()->name }}</a>
-                <form action="{{ route('logout') }}" method="post">@csrf<button class="btn btn-outline btn-small" aria-label="Sign out" title="Sign out"><x-icon name="log-out" /></button></form>
+                <a class="workspace-account" href="{{ route('account.security') }}"><x-icon name="user-round" /><span>{{ auth()->user()->name }}</span></a>
+                <form action="{{ route('logout') }}" method="post">
+                    @csrf
+                    <button class="btn btn-outline btn-small" aria-label="Sign out" title="Sign out"><x-icon name="log-out" /></button>
+                </form>
             </div>
         </div>
         <div class="owner-top">

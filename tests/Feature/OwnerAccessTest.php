@@ -65,6 +65,18 @@ class OwnerAccessTest extends TestCase
         }
     }
 
+    public function test_owner_can_sign_in_without_enrolling_an_authenticator(): void
+    {
+        $owner = User::factory()->create();
+        $owner->roles()->attach(Role::where('name', 'Super Administrator')->firstOrFail());
+
+        $this->post(route('owner.login.store'), ['email' => $owner->email, 'password' => 'Test-only passphrase 123'])
+            ->assertRedirect(route('owner.dashboard'));
+
+        $this->assertAuthenticatedAs($owner);
+        $this->get(route('owner.dashboard'))->assertOk()->assertSee('Add product');
+    }
+
     public function test_owner_login_completes_two_factor_and_returns_to_the_dashboard(): void
     {
         $owner = User::factory()->create();

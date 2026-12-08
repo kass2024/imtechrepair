@@ -11,32 +11,41 @@
 </head>
 <body class="admin-access" style="{{ $store->colors() }}">
 <main class="access-shell">
-    <aside class="access-brand">
+    <div class="access-brand">
+        <img class="access-photo" src="{{ asset('images/technology-hero.webp') }}" alt="" width="700" height="390">
         <x-logo />
         <div class="access-intro">
-            <span class="access-icon"><x-icon name="layout-grid" /></span>
-            <h2>Store management</h2>
-            <p>Manage your catalog, inventory and orders from one dashboard.</p>
-            <img src="{{ asset('images/technology-hero.webp') }}" alt="" width="700" height="390">
+            <p class="access-store-name">{{ $store->get('name') }}</p>
+            <p class="access-workspace">Store admin</p>
+            <p>Manage products, orders and repair bookings.</p>
         </div>
-        <a class="access-back" href="{{ route('home') }}"><x-icon name="arrow-left" /> Back to storefront</a>
-    </aside>
+    </div>
     <div class="access-content">
-        <div class="access-form stack">
-            <h1>Admin sign-in</h1>
+        <a class="access-back text-link" href="{{ route('home') }}"><x-icon name="arrow-left" /> Back to storefront</a>
+        <div class="access-form">
+            <div class="access-form-heading">
+                <span class="access-icon"><x-icon name="lock-keyhole" /></span>
+                <h1>Admin sign-in</h1>
+                @if(auth()->check())
+                    <p class="muted">You’re signed in as a customer. Sign out to use your admin account.</p>
+                @else
+                    <p class="muted">Enter your admin email and password.</p>
+                @endif
+            </div>
             <x-notices />
             @if(auth()->check())
-                <p class="muted">You’re signed in to a customer account. Sign out to use a staff account.</p>
-                <form action="{{ route('logout') }}" method="post">@csrf<button class="btn btn-outline">Sign out</button></form>
+                <form action="{{ route('logout') }}" method="post">
+                    @csrf
+                    <button class="btn btn-outline">Sign out</button>
+                </form>
             @else
-                <p class="muted">Sign in with your staff account to open the dashboard.</p>
-                <form class="stack" method="post" action="{{ route('owner.login.store') }}">
+                <form class="access-credentials" method="post" action="{{ route('owner.login.store') }}">
                     @csrf
                     <x-field label="Email address" name="email" type="email" autocomplete="username" required />
-                    <x-field label="Password" name="password" type="password" required autocomplete="current-password" />
-                    <button class="btn btn-primary">Sign in to dashboard</button>
+                    <x-field label="Password" name="password" type="password" autocomplete="current-password" required />
+                    <button class="btn btn-primary">Sign in to dashboard <x-icon name="arrow-up-right" /></button>
                 </form>
-                <a class="text-link" href="{{ route('password.request') }}">Forgot your password?</a>
+                <a class="text-link access-help" href="{{ route('password.request') }}">Forgot your password?</a>
             @endif
         </div>
     </div>
