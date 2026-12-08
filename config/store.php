@@ -5,6 +5,7 @@ return [
     'provinces' => ['Eastern Cape', 'Free State', 'Gauteng', 'KwaZulu-Natal', 'Limpopo', 'Mpumalanga', 'Northern Cape', 'North West', 'Western Cape'],
     'business' => [
         'name' => env('APP_NAME', 'IMTECHREPAIR'), 'email' => 'i.mtechrepair@outlook.com', 'owner_email' => '', 'phone' => '+27 65 956 2513', 'whatsapp' => '27659562513',
+        'social_instagram' => 'https://www.instagram.com/i.mtechrepair/',
         'hours' => '', 'address' => '129 Longmarket Street, Cape Town City Centre, Cape Town', 'callout_fee' => '45000',
         'callout_terms' => 'The call-out fee covers technician travel. Labour and parts are quoted separately for your approval.',
         'announcement' => 'Computer accessories and repairs in Cape Town',
